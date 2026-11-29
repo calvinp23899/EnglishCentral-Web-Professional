@@ -252,7 +252,7 @@ export const adminCrmApi = {
       const response = await api.post<ApiResult<AdminLeadSource>>(ENDPOINTS.ADMIN_CRM.LEAD_SOURCES.CREATE, payload);
       return unwrap(response.data, "Không thể tạo nguồn lead.");
     },
-    async update(id: string | number, payload: LeadSourcePayload & { id: number }) {
+    async update(id: string | number, payload: LeadSourcePayload & { id: number; code: string }) {
       const response = await api.put<ApiResult<AdminLeadSource>>(ENDPOINTS.ADMIN_CRM.LEAD_SOURCES.UPDATE(id), payload);
       return unwrap(response.data, "Không thể cập nhật nguồn lead.");
     },

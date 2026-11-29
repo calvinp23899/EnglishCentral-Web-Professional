@@ -33,7 +33,17 @@ const labels: Record<ColumnKey, string> = {
   nextFollowUpAt: "Lịch chăm sóc",
   createdAt: "Ngày tạo",
 };
-const initialVisibleColumns = Object.fromEntries(columns.map((column) => [column, true])) as Record<ColumnKey, boolean>;
+const initialVisibleColumns: Record<ColumnKey, boolean> = {
+  leadCode: false,
+  fullName: true,
+  phoneNumber: true,
+  email: true,
+  source: true,
+  assignedTo: false,
+  status: true,
+  nextFollowUpAt: false,
+  createdAt: true,
+};
 const emptyFilters: Filters = { status: "all", leadSourceId: "all", createdFrom: "", createdTo: "" };
 
 const statusClass = (status: AdminLead["status"]) => {

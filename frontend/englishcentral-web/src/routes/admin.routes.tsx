@@ -23,7 +23,7 @@ import { LeadSourceFormPage } from "@/features/admin/crm/pages/LeadSourceFormPag
 import { LeadSourceListPage } from "@/features/admin/crm/pages/LeadSourceListPage";
 import { LeadSourceViewPage } from "@/features/admin/crm/pages/LeadSourceViewPage";
 import { LeadViewPage } from "@/features/admin/crm/pages/LeadViewPage";
-import { AdminDashboardPage } from "@/features/admin/dashboard/pages/AdminDashboardPage";
+import { DashboardByRolePage } from "@/features/admin/dashboard/pages/DashboardByRolePage";
 import { DiscountFormPage } from "@/features/admin/discounts/pages/DiscountFormPage";
 import { DiscountListPage } from "@/features/admin/discounts/pages/DiscountListPage";
 import { DiscountViewPage } from "@/features/admin/discounts/pages/DiscountViewPage";
@@ -210,7 +210,7 @@ export const adminRoutes = [
     children: [
       {
         index: true,
-        element: <AdminDashboardPage />,
+        element: <DashboardByRolePage />,
       },
       {
         path: "students",
