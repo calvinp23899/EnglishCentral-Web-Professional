@@ -38,6 +38,7 @@ export function LeadSourceFormPage({ mode }: Props) {
   const { recordId } = useParams();
   const isEditMode = mode === "edit";
   const [form, setForm] = useState<FormState>(initialForm);
+  const [recordCode, setRecordCode] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
   const [isLoading, setIsLoading] = useState(isEditMode);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -52,6 +53,7 @@ export function LeadSourceFormPage({ mode }: Props) {
       .getById(recordId)
       .then((record) => {
         if (!mounted) return;
+        setRecordCode(record.code);
         setForm({
           name: record.name,
           channel: getLeadSourceChannelValue(record.channel) || "Ads",
@@ -100,7 +102,7 @@ export function LeadSourceFormPage({ mode }: Props) {
     setIsSubmitting(true);
     try {
       if (isEditMode && recordId) {
-        await adminCrmApi.leadSources.update(recordId, { ...payload, id: Number(recordId) });
+        await adminCrmApi.leadSources.update(recordId, { ...payload, id: Number(recordId), code: recordCode });
         toastSuccess("Cập nhật nguồn lead thành công.");
       } else {
         await adminCrmApi.leadSources.create(payload);

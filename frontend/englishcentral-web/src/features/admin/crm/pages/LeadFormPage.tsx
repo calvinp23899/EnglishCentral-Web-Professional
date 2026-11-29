@@ -13,7 +13,7 @@ import {
   type AdminLeadSource,
   type LeadPayload,
 } from "@/features/admin/crm/api/admin-crm-api";
-import { emptyToNull, numberOrNull, toIsoFromLocal, toLocalDateTime } from "@/features/admin/crm/pages/crm-page-utils";
+import { emptyToNull, getCurrentAdminNumericId, numberOrNull, toIsoFromLocal, toLocalDateTime } from "@/features/admin/crm/pages/crm-page-utils";
 import styles from "@/features/admin/students/pages/StudentCreatePage.module.scss";
 import { getAuthErrorMessage } from "@/features/public/auth/api/auth-api";
 
@@ -131,7 +131,7 @@ export function LeadFormPage({ mode }: Props) {
     phoneNumber: form.phoneNumber.trim(),
     email: emptyToNull(form.email),
     leadSourceId: Number(form.leadSourceId),
-    assignedToUserId: numberOrNull(form.assignedToUserId),
+    assignedToUserId: isEditMode ? numberOrNull(form.assignedToUserId) : getCurrentAdminNumericId(),
     interestedCourseId: numberOrNull(form.interestedCourseId),
     status: form.status,
     demandNote: emptyToNull(form.demandNote),
@@ -178,7 +178,6 @@ export function LeadFormPage({ mode }: Props) {
             <label className={styles.field}><span>Email</span><input type="email" value={form.email} onChange={(event) => updateField("email", event.target.value)} /></label>
             <label className={styles.field}><span>Nguồn lead <em className={styles.requiredMark}>*</em></span><select value={form.leadSourceId} onChange={(event) => updateField("leadSourceId", event.target.value)}><option value="">Chọn nguồn lead</option>{leadSources.map((source) => <option key={source.id} value={source.id}>{source.name}</option>)}</select><ErrorMessage id="lead-source" message={errors.leadSourceId} /></label>
             <label className={styles.field}><span>Khóa học quan tâm</span><select value={form.interestedCourseId} onChange={(event) => updateField("interestedCourseId", event.target.value)}><option value="">Chưa chọn</option>{courses.map((course) => <option key={course.id} value={course.id}>{course.name}</option>)}</select></label>
-            <label className={styles.field}><span>Nhân viên phụ trách ID</span><input min="1" type="number" value={form.assignedToUserId} onChange={(event) => updateField("assignedToUserId", event.target.value)} /></label>
             {isEditMode && <label className={styles.field}><span>Trạng thái</span><select value={form.status} onChange={(event) => updateField("status", event.target.value)}>{leadStatusOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>}
             <label className={styles.field}><span>Lịch chăm sóc tiếp theo</span><input type="datetime-local" value={form.nextFollowUpAt} onChange={(event) => updateField("nextFollowUpAt", event.target.value)} /></label>
             {isEditMode && form.status === "Lost" && <><label className={styles.field}><span>Lý do thất bại <em className={styles.requiredMark}>*</em></span><select value={form.lostReason} onChange={(event) => updateField("lostReason", event.target.value)}><option value="">Chọn lý do</option>{leadLostReasonOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select><ErrorMessage id="lead-lost-reason" message={errors.lostReason} /></label><label className={styles.field}><span>Ghi chú thất bại</span><input value={form.lostReasonNote} onChange={(event) => updateField("lostReasonNote", event.target.value)} /></label></>}
