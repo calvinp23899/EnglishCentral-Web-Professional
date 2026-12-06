@@ -194,6 +194,8 @@ namespace EnglishCentral.Infrastructure
                 SystemPermissions.CRMCreate,
                 SystemPermissions.CRMUpdate,
                 SystemPermissions.CRMDelete,
+
+                SystemPermissions.AdminDashboardRead,
             ];
         }
     }

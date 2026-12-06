@@ -1,6 +1,7 @@
 @use "/src/styles/abstracts/breakpoints" as *;
 
 .page { display: grid; gap: 22px; }
+.state { min-height: 240px; display: grid; place-items: center; color: #64748b; font-size: 15px; }
 .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
 .eyebrow { color: #2563eb; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .header h1 { margin: 8px 0 6px; color: #0f172a; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; }
@@ -18,6 +19,7 @@
 .mainGrid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr); gap: 16px; }
 .panel { min-width: 0; padding: 20px; }.enrollmentPanel { grid-row: span 2; }
 .panelHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }.panelHeader h2 { margin: 0 0 5px; color: #0f172a; font-size: 18px; }.panelHeader p { margin: 0; color: #64748b; font-size: 13px; }.panelHeader button { padding: 8px 11px; border: 1px solid #dbe5f0; border-radius: 8px; background: #fff; color: #64748b; font: inherit; font-size: 12px; }
+.yearLabel { padding: 8px 11px; border: 1px solid #dbe5f0; border-radius: 8px; color: #64748b; font-size: 12px; }
 .chartArea { position: relative; min-height: 250px; padding-left: 36px; }.yAxis { position: absolute; top: 5px; bottom: 38px; left: 0; display: flex; flex-direction: column; justify-content: space-between; color: #94a3b8; font-size: 11px; }.lineChart { width: 100%; height: 210px; overflow: visible; }.lineChart line { stroke: #e5edf6; stroke-dasharray: 5 5; }.lineChart polyline { fill: none; stroke: #2563eb; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }.lineChart circle { fill: #fff; stroke: #2563eb; stroke-width: 3; }.xAxis { display: grid; grid-template-columns: repeat(12, 1fr); color: #94a3b8; font-size: 11px; text-align: center; }
 .donutLayout { display: flex; align-items: center; gap: 24px; min-height: 150px; }.donut { width: 130px; height: 130px; flex: 0 0 130px; border-radius: 50%; display: grid; place-content: center; text-align: center; position: relative; }.donut::after { content: ""; position: absolute; inset: 19px; border-radius: 50%; background: #fff; }.donut strong, .donut span { position: relative; z-index: 1; }.donut strong { color: #0f172a; font-size: 22px; }.donut span { color: #64748b; font-size: 11px; }.genderDonut { background: conic-gradient(#2563eb 0 54%, #c4b5fd 54% 100%); }.levelDonut { background: conic-gradient(#0ea5e9 0 38%, #8b5cf6 38% 72%, #f59e0b 72% 100%); }
 .legend { display: grid; gap: 12px; width: 100%; color: #475569; font-size: 12px; }.legend span { display: flex; align-items: center; gap: 7px; }.legend i { width: 9px; height: 9px; border-radius: 50%; }.legend b { margin-left: auto; color: #0f172a; }.male { background: #2563eb; }.female { background: #c4b5fd; }.foundation { background: #0ea5e9; }.intermediate { background: #8b5cf6; }.advanced { background: #f59e0b; }

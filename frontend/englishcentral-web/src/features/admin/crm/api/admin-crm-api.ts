@@ -24,6 +24,7 @@ export type AdminLeadSource = {
   description?: string | null;
   cost?: number | null;
   isActive: boolean;
+  isSystemDefault?: boolean | string | number | null;
   createdAt: string;
   updatedAt?: string | null;
 };

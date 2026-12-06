@@ -136,7 +136,6 @@ const navigationItems: NavigationItem[] = [
     children: [
       { label: "Lead", path: "/admin/crm-sales/leads" },
       { label: "Nguồn Lead", path: "/admin/crm-sales/lead-sources" },
-      { label: "Hoạt động Lead", path: "/admin/crm-sales/lead-activities" },
       { label: "Chuyển đổi Lead", path: "/admin/crm-sales/lead-conversions" },
     ],
   },
@@ -195,7 +194,6 @@ const breadcrumbLabels: Record<string, string> = {
   payments: "Thanh toán",
   "payment-plans": "Kế hoạch thanh toán",
   ielts: "IELTS",
-  "lead-activities": "Hoạt động Lead",
   "lead-conversions": "Chuyển đổi Lead",
   "lead-sources": "Nguồn Lead",
   leads: "Lead",

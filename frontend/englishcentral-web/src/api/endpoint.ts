@@ -122,6 +122,10 @@ export const ENDPOINTS = {
     GET: "/admin/billing/summaries/get",
   },
 
+  ADMIN_DASHBOARD: {
+    OVERVIEW: "/admin-dashboard/overview",
+  },
+
   ADMIN_PAYMENTS: {
     CREATE: "/admin/billing/payments/insert",
   },
@@ -153,6 +157,14 @@ export const ENDPOINTS = {
       GET_LIST: "/admin/crm/lead-conversions/get-list",
       GET_BY_ID: (id: string | number) => `/admin/crm/lead-conversions/${id}/get-by-id`,
     },
+  },
+
+  PUBLIC_CRM: {
+    CREATE_LEAD: "/public/crm/leads/insert",
+  },
+
+  PUBLIC_CRM: {
+    CREATE_LEAD: "/public/crm/leads/insert",
   },
 
   ADMIN_EXAM_TYPES: {

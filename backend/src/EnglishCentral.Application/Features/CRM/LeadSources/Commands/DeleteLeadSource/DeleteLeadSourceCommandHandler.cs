@@ -19,6 +19,11 @@ namespace EnglishCentral.Application.Features.CRM.LeadSources.Commands.DeleteLea
             if (source is null)
                 return Result<bool>.Failure("Lead source is not found.", 404);
 
+            if (source.IsSystemDefault)
+                return Result<bool>.Failure(
+                    "System default lead source cannot be deleted.",
+                    409);
+
             _repository.SoftDelete(source);
 
             return Result<bool>.Success(true);

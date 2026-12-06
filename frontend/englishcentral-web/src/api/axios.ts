@@ -160,12 +160,18 @@ const saveRefreshedSession = (data: unknown, context: AuthContext) => {
   }
 
   const keys = getAuthKeys(context);
+  const storage =
+    context === "public" &&
+    !window.localStorage.getItem(keys.accessToken) &&
+    window.sessionStorage.getItem(keys.accessToken)
+      ? window.sessionStorage
+      : window.localStorage;
 
-  window.localStorage.setItem(keys.user, JSON.stringify(session.user));
-  window.localStorage.setItem(keys.accessToken, session.accessToken);
+  storage.setItem(keys.user, JSON.stringify(session.user));
+  storage.setItem(keys.accessToken, session.accessToken);
 
   if (session.accessTokenExpiresAt) {
-    window.localStorage.setItem(keys.accessTokenExpiresAt, session.accessTokenExpiresAt);
+    storage.setItem(keys.accessTokenExpiresAt, session.accessTokenExpiresAt);
   }
 
   window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
@@ -205,7 +211,11 @@ const redirectToLogin = () => {
 api.interceptors.request.use((config) => {
   const context = getAuthContext(config.url);
   const keys = getAuthKeys(context);
-  const accessToken = window.localStorage.getItem(keys.accessToken);
+  const accessToken =
+    window.localStorage.getItem(keys.accessToken) ??
+    (context === "public"
+      ? window.sessionStorage.getItem(keys.accessToken)
+      : null);
 
   if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`;

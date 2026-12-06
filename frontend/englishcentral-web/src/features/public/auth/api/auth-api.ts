@@ -311,22 +311,33 @@ export const getAuthErrorMessage = (error: unknown) => {
 
 export const saveAuthSession = (
   session: AuthSession,
-  _rememberLogin?: boolean
+  rememberLogin = false
 ) => {
+  removeAuthSessionFromStorage(window.localStorage);
   removeAuthSessionFromStorage(window.sessionStorage);
-  window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(session.user));
+  const storage = rememberLogin ? window.localStorage : window.sessionStorage;
+  storage.setItem(USER_STORAGE_KEY, JSON.stringify(session.user));
 
   if (session.accessToken) {
-    window.localStorage.setItem(ACCESS_TOKEN_STORAGE_KEY, session.accessToken);
+    storage.setItem(ACCESS_TOKEN_STORAGE_KEY, session.accessToken);
   }
 
   if (session.accessTokenExpiresAt) {
-    window.localStorage.setItem(
+    storage.setItem(
       ACCESS_TOKEN_EXPIRES_AT_STORAGE_KEY,
       session.accessTokenExpiresAt
     );
   }
 
+  window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
+};
+
+export const updateStoredAuthUser = (user: AuthUser) => {
+  const storage = window.localStorage.getItem(ACCESS_TOKEN_STORAGE_KEY)
+    ? window.localStorage
+    : window.sessionStorage;
+
+  storage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
   window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
 };
 
@@ -364,7 +375,9 @@ export const clearAdminAuthSession = () => {
 };
 
 export const getStoredUser = (): AuthUser | null => {
-  const rawUser = window.localStorage.getItem(USER_STORAGE_KEY);
+  const rawUser =
+    window.localStorage.getItem(USER_STORAGE_KEY) ??
+    window.sessionStorage.getItem(USER_STORAGE_KEY);
 
   if (!rawUser) {
     return null;
@@ -378,7 +391,8 @@ export const getStoredUser = (): AuthUser | null => {
 };
 
 export const getStoredAccessToken = () =>
-  window.localStorage.getItem(ACCESS_TOKEN_STORAGE_KEY);
+  window.localStorage.getItem(ACCESS_TOKEN_STORAGE_KEY) ??
+  window.sessionStorage.getItem(ACCESS_TOKEN_STORAGE_KEY);
 
 export const getStoredAdminUser = (): AuthUser | null => {
   const rawUser = window.localStorage.getItem(ADMIN_USER_STORAGE_KEY);

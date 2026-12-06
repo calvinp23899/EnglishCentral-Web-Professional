@@ -1,5 +1,8 @@
+import { type FormEvent, useState } from "react";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
-import { Button, Container, Input } from "@/components/ui";
+import { Button, Container, Input, toastDanger, toastSuccess } from "@/components/ui";
+import { getAuthErrorMessage } from "@/features/public/auth/api/auth-api";
+import { contactApi } from "../contact-api";
 
 import styles from "./ContactPage.module.scss";
 
@@ -27,6 +30,45 @@ const contactItems = [
 ];
 
 export function ContactPage() {
+  const [form, setForm] = useState({ fullName: "", phoneNumber: "", email: "", target: "", message: "" });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const updateField = (field: keyof typeof form, value: string) =>
+    setForm((current) => ({ ...current, [field]: value }));
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isSubmitting) return;
+
+    const fullName = form.fullName.trim();
+    const phoneNumber = form.phoneNumber.trim();
+    const email = form.email.trim();
+    if (!fullName) return toastDanger("Vui lòng nhập họ và tên.");
+    if (!phoneNumber) return toastDanger("Vui lòng nhập số điện thoại.");
+    if (!/^\+?[0-9\s().-]{8,20}$/.test(phoneNumber)) {
+      return toastDanger("Số điện thoại chưa đúng định dạng.");
+    }
+    if (email && !/^\S+@\S+\.\S+$/.test(email)) {
+      return toastDanger("Email chưa đúng định dạng.");
+    }
+
+    const demandNote = [
+      form.target.trim() && `Mục tiêu học: ${form.target.trim()}`,
+      form.message.trim() && `Tin nhắn: ${form.message.trim()}`,
+    ].filter(Boolean).join("\n");
+
+    setIsSubmitting(true);
+    try {
+      await contactApi.createLead({ fullName, phoneNumber, email: email || null, leadSourceId: 1, demandNote: demandNote || null });
+      setForm({ fullName: "", phoneNumber: "", email: "", target: "", message: "" });
+      toastSuccess("Gửi yêu cầu thành công. English Central sẽ liên hệ với bạn sớm nhất.");
+    } catch (error) {
+      toastDanger(getAuthErrorMessage(error));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div className={styles.page}>
       <section className={styles.hero}>
@@ -71,14 +113,15 @@ export function ContactPage() {
           <div className={styles.formCard}>
             <h3>Đăng ký tư vấn</h3>
 
-            <form className={styles.form}>
-              <Input placeholder="Họ và tên" />
-              <Input placeholder="Số điện thoại" />
-              <Input placeholder="Mục tiêu học (IELTS, TOEIC...)" />
-              <textarea placeholder="Tin nhắn của bạn" rows={5} />
+            <form className={styles.form} onSubmit={handleSubmit}>
+              <Input value={form.fullName} onChange={(event) => updateField("fullName", event.target.value)} placeholder="Họ và tên" required autoComplete="name" />
+              <Input value={form.phoneNumber} onChange={(event) => updateField("phoneNumber", event.target.value)} placeholder="Số điện thoại" required inputMode="tel" autoComplete="tel" />
+              <Input value={form.email} onChange={(event) => updateField("email", event.target.value)} placeholder="Email" type="email" autoComplete="email" />
+              <Input value={form.target} onChange={(event) => updateField("target", event.target.value)} placeholder="Mục tiêu học (IELTS, TOEIC...)" />
+              <textarea value={form.message} onChange={(event) => updateField("message", event.target.value)} placeholder="Tin nhắn của bạn" rows={5} />
 
-              <Button fullWidth size="lg">
-                Gửi yêu cầu tư vấn
+              <Button fullWidth size="lg" type="submit" disabled={isSubmitting}>
+                {isSubmitting ? "Đang gửi yêu cầu..." : "Gửi yêu cầu tư vấn"}
               </Button>
             </form>
           </div>
