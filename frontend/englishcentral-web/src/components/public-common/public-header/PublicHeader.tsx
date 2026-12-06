@@ -6,18 +6,20 @@ import {
   authApi,
   clearAuthSession,
   getAuthErrorMessage,
-  getStoredUser,
+  getStoredAuthSession,
   type AuthUser,
 } from "@/features/public/auth/api/auth-api";
 
 import styles from "./PublicHeader.module.scss";
 
 export function PublicHeader() {
-  const [user, setUser] = useState<AuthUser | null>(() => getStoredUser());
+  const [user, setUser] = useState<AuthUser | null>(
+    () => getStoredAuthSession()?.user ?? null
+  );
   const navigate = useNavigate();
 
   useEffect(() => {
-    const syncUser = () => setUser(getStoredUser());
+    const syncUser = () => setUser(getStoredAuthSession()?.user ?? null);
 
     window.addEventListener("storage", syncUser);
     window.addEventListener(AUTH_CHANGE_EVENT, syncUser);

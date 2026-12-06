@@ -7,6 +7,7 @@ import {
   authApi,
   getStoredUser,
   saveAuthSession,
+  updateStoredAuthUser,
   type AuthUser,
 } from "@/features/public/auth/api/auth-api";
 import styles from "./UserProfilePage.module.scss";
@@ -34,7 +35,7 @@ export function UserProfilePage() {
     const syncProfile = async () => {
       try {
         const profile = await authApi.getProfile();
-        saveAuthSession({ user: profile });
+        updateStoredAuthUser(profile);
 
         if (isMounted) {
           setUser(profile);
@@ -45,7 +46,7 @@ export function UserProfilePage() {
           saveAuthSession(session);
 
           const profile = await authApi.getProfile();
-          saveAuthSession({ user: profile });
+          updateStoredAuthUser(profile);
 
           if (isMounted) {
             setUser(profile);

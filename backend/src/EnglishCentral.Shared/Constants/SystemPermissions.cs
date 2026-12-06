@@ -96,5 +96,9 @@
         public const string CRMDelete = "crm.delete";
         #endregion
 
+        #region Dashboard Permissions
+        public const string AdminDashboardRead = "admin_dashboard.read";
+        #endregion
+
     }
 }

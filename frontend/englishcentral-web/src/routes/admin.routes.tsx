@@ -14,7 +14,6 @@ import { CourseCategoryViewPage } from "@/features/admin/course-categories/pages
 import { CourseFormPage } from "@/features/admin/courses/pages/CourseFormPage";
 import { CourseListPage } from "@/features/admin/courses/pages/CourseListPage";
 import { CourseViewPage } from "@/features/admin/courses/pages/CourseViewPage";
-import { LeadActivityListPage } from "@/features/admin/crm/pages/LeadActivityListPage";
 import { LeadConversionListPage } from "@/features/admin/crm/pages/LeadConversionListPage";
 import { LeadConversionViewPage } from "@/features/admin/crm/pages/LeadConversionViewPage";
 import { LeadFormPage } from "@/features/admin/crm/pages/LeadFormPage";
@@ -386,10 +385,6 @@ export const adminRoutes = [
       {
         path: "crm-sales/lead-sources/:recordId/edit",
         element: <LeadSourceFormPage mode="edit" />,
-      },
-      {
-        path: "crm-sales/lead-activities",
-        element: <LeadActivityListPage />,
       },
       {
         path: "crm-sales/lead-conversions",

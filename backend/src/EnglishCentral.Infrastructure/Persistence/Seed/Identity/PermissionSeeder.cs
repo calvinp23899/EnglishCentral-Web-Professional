@@ -79,7 +79,10 @@ namespace EnglishCentral.Infrastructure.Persistence.Seed.Identity
                 new() { Name = SystemPermissions.CRMRead, Description = "View CRM data", CreatedBy = SystemDefault.DefaultSystemNumber },
                 new() { Name = SystemPermissions.CRMCreate, Description = "Create CRM records", CreatedBy = SystemDefault.DefaultSystemNumber },
                 new() { Name = SystemPermissions.CRMUpdate, Description = "Update CRM records", CreatedBy = SystemDefault.DefaultSystemNumber },
-                new() { Name = SystemPermissions.CRMDelete, Description = "Delete CRM records", CreatedBy = SystemDefault.DefaultSystemNumber }
+                new() { Name = SystemPermissions.CRMDelete, Description = "Delete CRM records", CreatedBy = SystemDefault.DefaultSystemNumber },
+
+                // Dashboards
+                new() { Name = SystemPermissions.AdminDashboardRead, Description = "View admin dashboard", CreatedBy = SystemDefault.DefaultSystemNumber }
             };
 
             var existingPermissionNames = await context.Permissions

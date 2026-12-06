@@ -38,6 +38,12 @@ const initialVisibleColumns: Record<ColumnKey, boolean> = {
 };
 const emptyFilters: Filters = { channel: "all", isActive: "all" };
 
+const isSystemDefaultLeadSource = (record: AdminLeadSource) =>
+  record.isSystemDefault === true ||
+  record.isSystemDefault === 1 ||
+  (typeof record.isSystemDefault === "string" &&
+    ["true", "1", "yes"].includes(record.isSystemDefault.trim().toLowerCase()));
+
 export function LeadSourceListPage() {
   const [records, setRecords] = useState<AdminLeadSource[]>([]);
   const [totalItems, setTotalItems] = useState(0);
@@ -83,6 +89,12 @@ export function LeadSourceListPage() {
 
   const handleConfirmDelete = async () => {
     if (!deletingRecord || isDeleting) {
+      return;
+    }
+
+    if (isSystemDefaultLeadSource(deletingRecord)) {
+      setDeletingRecord(null);
+      toastDanger("Không thể xóa nguồn lead mặc định của hệ thống.");
       return;
     }
 
@@ -164,7 +176,7 @@ export function LeadSourceListPage() {
                       <div className={listStyles.actions}>
                         <Link to={`/admin/crm-sales/lead-sources/${record.id}/view`} title="Xem chi tiết"><Eye size={16} /></Link>
                         <Link to={`/admin/crm-sales/lead-sources/${record.id}/edit`} title="Chỉnh sửa"><Edit3 size={16} /></Link>
-                        <button className={listStyles.deleteAction} type="button" title="Xóa" onClick={() => setDeletingRecord(record)}><Trash2 size={16} /></button>
+                        {!isSystemDefaultLeadSource(record) && <button className={listStyles.deleteAction} type="button" title="Xóa" onClick={() => setDeletingRecord(record)}><Trash2 size={16} /></button>}
                       </div>
                     </td>
                   </tr>

@@ -13,6 +13,7 @@ namespace EnglishCentral.Application.Features.CRM.DTOs
         string? Description,
         decimal? Cost,
         bool IsActive,
+        bool IsSystemDefault,
         DateTimeOffset CreatedAt,
         DateTimeOffset? UpdatedAt);
 
@@ -92,6 +93,7 @@ namespace EnglishCentral.Application.Features.CRM.DTOs
             entity.Description,
             entity.Cost,
             entity.IsActive,
+            entity.IsSystemDefault,
             entity.CreatedAt,
             entity.UpdatedAt);
 
