@@ -39,6 +39,11 @@ namespace EnglishCentral.Infrastructure.Persistence.Seed.Identity
                 new() { Name = SystemPermissions.RoomUpdate, Description = "Update rooms", CreatedBy = SystemDefault.DefaultSystemNumber },
                 new() { Name = SystemPermissions.RoomDelete, Description = "Delete rooms", CreatedBy = SystemDefault.DefaultSystemNumber },
 
+                new() { Name = SystemPermissions.RoomAssetRead, Description = "View room assets", CreatedBy = SystemDefault.DefaultSystemNumber },
+                new() { Name = SystemPermissions.RoomAssetCreate, Description = "Create room assets", CreatedBy = SystemDefault.DefaultSystemNumber },
+                new() { Name = SystemPermissions.RoomAssetUpdate, Description = "Update room assets", CreatedBy = SystemDefault.DefaultSystemNumber },
+                new() { Name = SystemPermissions.RoomAssetDelete, Description = "Delete room assets", CreatedBy = SystemDefault.DefaultSystemNumber },
+
                 new() { Name = SystemPermissions.ClassRead, Description = "View classes", CreatedBy = SystemDefault.DefaultSystemNumber },
                 new() { Name = SystemPermissions.ClassCreate, Description = "Create classes", CreatedBy = SystemDefault.DefaultSystemNumber },
                 new() { Name = SystemPermissions.ClassUpdate, Description = "Update classes", CreatedBy = SystemDefault.DefaultSystemNumber },
@@ -63,6 +68,11 @@ namespace EnglishCentral.Infrastructure.Persistence.Seed.Identity
                 new() { Name = SystemPermissions.AttendanceCreate, Description = "Create attendances", CreatedBy = SystemDefault.DefaultSystemNumber },
                 new() { Name = SystemPermissions.AttendanceUpdate, Description = "Update attendances", CreatedBy = SystemDefault.DefaultSystemNumber },
                 new() { Name = SystemPermissions.AttendanceDelete, Description = "Delete attendances", CreatedBy = SystemDefault.DefaultSystemNumber },
+
+                new() { Name = SystemPermissions.BranchRead, Description = "View branches", CreatedBy = SystemDefault.DefaultSystemNumber },
+                new() { Name = SystemPermissions.BranchCreate, Description = "Create branches", CreatedBy = SystemDefault.DefaultSystemNumber },
+                new() { Name = SystemPermissions.BranchUpdate, Description = "Update branches", CreatedBy = SystemDefault.DefaultSystemNumber },
+                new() { Name = SystemPermissions.BranchDelete, Description = "Delete branches", CreatedBy = SystemDefault.DefaultSystemNumber },
 
                 new() { Name = SystemPermissions.BillingRead, Description = "View billing", CreatedBy = SystemDefault.DefaultSystemNumber },
                 new() { Name = SystemPermissions.BillingCreate, Description = "Create billing records", CreatedBy = SystemDefault.DefaultSystemNumber },

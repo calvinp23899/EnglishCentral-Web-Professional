@@ -255,6 +255,34 @@
   }
 }
 
+.switchField {
+  display: none !important;
+  align-items: center;
+  gap: 10px !important;
+  min-height: 38px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+
+  input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    accent-color: #2563eb;
+    cursor: pointer;
+  }
+
+  span {
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+
+.formField {
+  display: none;
+}
+
 @media (max-width: 768px) {
   .toolbar {
     grid-template-columns: 1fr;

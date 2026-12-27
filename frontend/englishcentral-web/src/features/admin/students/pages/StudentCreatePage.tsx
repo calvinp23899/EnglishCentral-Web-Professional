@@ -26,12 +26,14 @@ import {
   type MetadataOption,
 } from "@/features/admin/shared/api/admin-metadata-api";
 import { adminStudentsApi } from "@/features/admin/students/api/admin-students-api";
+import { adminBranchesApi, type AdminBranch } from "@/features/admin/rooms/api/admin-branches-api";
 import { generatePassword } from "@/features/admin/shared/utils/password";
 import { getAuthErrorMessage } from "@/features/public/auth/api/auth-api";
 
 import styles from "./StudentCreatePage.module.scss";
 
 type StudentInfoForm = {
+  branchId: string;
   fullName: string;
   dateOfBirth: string;
   gender: string;
@@ -73,6 +75,7 @@ const getTodayInputValue = () => {
 const todayInputValue = getTodayInputValue();
 
 const initialStudentInfo: StudentInfoForm = {
+  branchId: "",
   fullName: "",
   dateOfBirth: "",
   gender: "",
@@ -110,6 +113,11 @@ export function StudentCreatePage() {
   const [genderOptions, setGenderOptions] = useState<MetadataOption[]>([]);
   const [isLoadingStatuses, setIsLoadingStatuses] = useState(false);
   const [isLoadingGenders, setIsLoadingGenders] = useState(false);
+  const [branches, setBranches] = useState<AdminBranch[]>([]);
+
+  useEffect(() => {
+    adminBranchesApi.getList().then((result) => setBranches(result.items ?? [])).catch((error) => toastDanger(getAuthErrorMessage(error)));
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -370,6 +378,7 @@ export function StudentCreatePage() {
 
     try {
       await adminStudentsApi.create({
+        branchId: studentInfo.branchId ? Number(studentInfo.branchId) : null,
         fullName: studentInfo.fullName.trim(),
         dateOfBirth: studentInfo.dateOfBirth,
         gender: studentInfo.gender,
@@ -438,6 +447,7 @@ export function StudentCreatePage() {
             </div>
 
             <div className={styles.formGrid}>
+              <label className={styles.field}><span>Cơ sở</span><select value={studentInfo.branchId} disabled={isSubmitting} onChange={(event) => updateStudentInfo("branchId", event.target.value)}><option value="">Chọn cơ sở</option>{branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name} ({branch.code})</option>)}</select></label>
               <label className={styles.field}>
                 <span>
                   Họ tên học viên <em className={styles.requiredMark}>*</em>

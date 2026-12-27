@@ -4,6 +4,7 @@ import {
   BarChart3,
   Bell,
   BookOpen,
+  Building2,
   CalendarDays,
   ChevronDown,
   GraduationCap,
@@ -58,10 +59,18 @@ const navigationItems: NavigationItem[] = [
     children: [
       { label: "Học viên", path: "/admin/students" },
       { label: "Nhân Viên", path: "/admin/teachers" },
-      { label: "Phòng Học", path: "/admin/rooms" },
       { label: "Danh Mục Khóa Học", path: "/admin/course-categories" },
       { label: "Khóa học", path: "/admin/courses" },
       { label: "Lớp học", path: "/admin/classes" },
+    ],
+  },
+  {
+    label: "Quản Lý Chi Nhánh",
+    path: "/admin/branches",
+    icon: Building2,
+    children: [
+      { label: "Cơ sở chi nhánh", path: "/admin/branches" },
+      { label: "Phòng Học", path: "/admin/rooms" },
     ],
   },
   {

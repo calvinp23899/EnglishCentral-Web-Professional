@@ -5,6 +5,7 @@ namespace EnglishCentral.Application.Features.Academic.Rooms.DTOs
     public record RoomResponse(
         Guid PublicId,
         long Id,
+        long? BranchId,
         string Code,
         string Name,
         int Capacity,
@@ -19,6 +20,7 @@ namespace EnglishCentral.Application.Features.Academic.Rooms.DTOs
             return new RoomResponse(
                 room.PublicId,
                 room.Id,
+                room.BranchId,
                 room.Code,
                 room.Name,
                 room.Capacity,

@@ -1,5 +1,6 @@
 ﻿using EnglishCentral.Application.Features.Academic.Teachers.DTOs;
 using EnglishCentral.Application.Interfaces;
+using EnglishCentral.Application.Interfaces.Academic;
 using EnglishCentral.Application.Interfaces.Academic.ITeacher;
 using EnglishCentral.Application.Interfaces.Identity;
 using EnglishCentral.Domain.Entities.Academic;
@@ -16,23 +17,31 @@ namespace EnglishCentral.Application.Features.Academic.Teachers.Commands.CreateT
         private readonly IRoleRepository _roleRepository;
         private readonly IPasswordService _passwordService;
         private readonly ICodeGenerator _codeGeneratorService;
+        private readonly IAcademicRepository<Branch> _branchRepository;
 
         public CreateTeacherCommandHandler(
             ITeacherRepository teacherRepository,
             IUserRepository userRepository,
             IRoleRepository roleRepository,
             IPasswordService passwordService,
-            ICodeGenerator codeGeneratorService)
+            ICodeGenerator codeGeneratorService,
+            IAcademicRepository<Branch> branchRepository)
         {
             _teacherRepository = teacherRepository;
             _userRepository = userRepository;
             _roleRepository = roleRepository;
             _passwordService = passwordService;
             _codeGeneratorService = codeGeneratorService;
+            _branchRepository = branchRepository;
         }
 
         public async Task<Result<TeacherResponse>> Handle(CreateTeacherCommand request, CancellationToken ct)
         {
+            if (request.BranchId.HasValue
+                && await _branchRepository.FirstOrDefaultAsync(
+                    x => x.Id == request.BranchId.Value && x.IsActive, ct) is null)
+                return Result<TeacherResponse>.Failure("Branch is not found or inactive.", 404);
+
             var teacherCode = $"ET-{_codeGeneratorService.GenerateCode()}";
             var existedTeacherCode = await _teacherRepository.GetByTeacherCodeAsync(teacherCode, ct);
             if (existedTeacherCode is not null)
@@ -46,6 +55,7 @@ namespace EnglishCentral.Application.Features.Academic.Teachers.Commands.CreateT
             }
             var teacher = new Teacher
             {
+                BranchId = request.BranchId,
                 PublicId = Guid.NewGuid(),
                 TeacherCode = teacherCode,
                 FullName = request.FullName.Trim(),

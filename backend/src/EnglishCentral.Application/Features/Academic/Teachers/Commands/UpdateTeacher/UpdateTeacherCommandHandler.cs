@@ -1,5 +1,7 @@
 ﻿using EnglishCentral.Application.Features.Academic.Teachers.DTOs;
 using EnglishCentral.Application.Interfaces.Academic.ITeacher;
+using EnglishCentral.Application.Interfaces.Academic;
+using EnglishCentral.Domain.Entities.Academic;
 using EnglishCentral.Shared.Results;
 using MediatR;
 
@@ -8,10 +10,14 @@ namespace EnglishCentral.Application.Features.Academic.Teachers.Commands.UpdateT
     public class UpdateTeacherCommandHandler : IRequestHandler<UpdateTeacherCommand, Result<TeacherResponse>>
     {
         private readonly ITeacherRepository _repo;
+        private readonly IAcademicRepository<Branch> _branchRepository;
 
-        public UpdateTeacherCommandHandler(ITeacherRepository repo)
+        public UpdateTeacherCommandHandler(
+            ITeacherRepository repo,
+            IAcademicRepository<Branch> branchRepository)
         {
             _repo = repo;
+            _branchRepository = branchRepository;
         }
 
         public async Task<Result<TeacherResponse>> Handle(UpdateTeacherCommand request, CancellationToken ct)
@@ -27,6 +33,13 @@ namespace EnglishCentral.Application.Features.Academic.Teachers.Commands.UpdateT
                         "Teacher not found",
                         404);
             }
+            if (request.BranchId.HasValue
+                && await _branchRepository.FirstOrDefaultAsync(
+                    x => x.Id == request.BranchId.Value && x.IsActive, ct) is null)
+                return Result<TeacherResponse>.Failure("Branch is not found or inactive.", 404);
+
+            if (request.BranchId.HasValue)
+                teacher.BranchId = request.BranchId;
 
             teacher.FullName = request.FullName;
             teacher.Email = request.Email;

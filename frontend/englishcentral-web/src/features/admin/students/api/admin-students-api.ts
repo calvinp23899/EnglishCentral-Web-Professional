@@ -7,6 +7,8 @@ export type RawStudentStatus = string | number;
 export type AdminStudent = {
   publicId: string;
   id: number;
+  branchId?: number | null;
+  branchId?: number | null;
   studentCode: string;
   fullName: string;
   dateOfBirth?: string;
@@ -39,6 +41,7 @@ export type GetAdminStudentsParams = {
 };
 
 export type CreateAdminStudentPayload = {
+  branchId?: number | null;
   fullName: string;
   dateOfBirth: string;
   gender: string;
@@ -67,6 +70,7 @@ type RawAdminStudent = Omit<
 };
 
 export type UpdateAdminStudentPayload = {
+  branchId?: number | null;
   fullName: string;
   dateOfBirth?: string | null;
   gender: string;

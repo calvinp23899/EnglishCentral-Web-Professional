@@ -32,6 +32,7 @@ import {
   type AdminTeacher,
   type TeacherFormPayload,
 } from "@/features/admin/teachers/api/admin-teachers-api";
+import { adminBranchesApi, type AdminBranch } from "@/features/admin/rooms/api/admin-branches-api";
 import { getAuthErrorMessage } from "@/features/public/auth/api/auth-api";
 
 import styles from "@/features/admin/students/pages/StudentCreatePage.module.scss";
@@ -41,6 +42,7 @@ type Props = {
 };
 
 type TeacherInfoForm = {
+  branchId: string;
   address: string;
   bankAccountNumber: string;
   bankName: string;
@@ -178,6 +180,7 @@ const validateTeacherFields = (
 };
 
 const initialTeacherInfo: TeacherInfoForm = {
+  branchId: "",
   address: "",
   bankAccountNumber: "",
   bankName: "",
@@ -210,6 +213,7 @@ const initialAccountForm: AccountForm = {
 };
 
 const toTeacherInfoForm = (teacher: AdminTeacher): TeacherInfoForm => ({
+  branchId: teacher.branchId == null ? "" : String(teacher.branchId),
   address: teacher.address ?? "",
   bankAccountNumber: teacher.bankAccountNumber ?? "",
   bankName: teacher.bankName ?? "",
@@ -249,6 +253,7 @@ const isValidPhoneNumber = (value: string) => /^\+?[0-9\s\-()]+$/.test(value);
 const toPayload = (value: TeacherInfoForm): TeacherFormPayload => ({
   ...value,
   address: value.address.trim() || null,
+  branchId: value.branchId ? Number(value.branchId) : null,
   bankAccountNumber: value.bankAccountNumber.trim() || null,
   bankName: value.bankName.trim() || null,
   bio: value.bio.trim() || null,
@@ -288,6 +293,11 @@ export function TeacherFormPage({ mode }: Props) {
   const [errors, setErrors] = useState<TeacherCreateErrors>({});
   const [editErrors, setEditErrors] = useState<TeacherInfoErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [branches, setBranches] = useState<AdminBranch[]>([]);
+
+  useEffect(() => {
+    adminBranchesApi.getList().then((result) => setBranches(result.items ?? [])).catch((error) => toastDanger(getAuthErrorMessage(error)));
+  }, []);
 
   useEffect(() => {
     Promise.all([
@@ -449,6 +459,7 @@ export function TeacherFormPage({ mode }: Props) {
               </div>
 
               <div className={styles.formGrid}>
+                <label className={styles.field}><span>Cơ sở</span><select value={editTeacherInfo.branchId} onChange={(event) => setEditTeacherInfo((current) => ({ ...current, branchId: event.target.value }))}><option value="">Chọn cơ sở</option>{branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name} ({branch.code})</option>)}</select></label>
                 <label className={styles.field}>
                   <span>Họ Tên <em className={styles.requiredMark}>*</em></span>
                   <input
@@ -979,6 +990,7 @@ export function TeacherFormPage({ mode }: Props) {
             </div>
 
             <div className={styles.formGrid}>
+              <label className={styles.field}><span>Cơ sở</span><select value={teacherInfo.branchId} onChange={(event) => setTeacherInfo((current) => ({ ...current, branchId: event.target.value }))}><option value="">Chọn cơ sở</option>{branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name} ({branch.code})</option>)}</select></label>
               <label className={styles.field}>
                 <span>Họ Tên <em className={styles.requiredMark}>*</em></span>
                 <input

@@ -17,22 +17,30 @@ namespace EnglishCentral.Application.Features.Academic.Students.Commands.CreateS
         private readonly IRoleRepository _roleRepository;
         private readonly IPasswordService _passwordService;
         private readonly ICodeGenerator _codeGeneratorService;
+        private readonly IAcademicRepository<Branch> _branchRepository;
         public CreateStudentCommandHandler(
                 IStudentRepository studentRepository,
                 IUserRepository userRepository,
                 IRoleRepository roleRepository,
                 IPasswordService passwordService,
-                ICodeGenerator codeGeneratorService)
+                ICodeGenerator codeGeneratorService,
+                IAcademicRepository<Branch> branchRepository)
         {
             _studentRepository = studentRepository;
             _userRepository = userRepository;
             _roleRepository = roleRepository;
             _passwordService = passwordService;
             _codeGeneratorService = codeGeneratorService;
+            _branchRepository = branchRepository;
         }
 
         public async Task<Result<StudentResponse>> Handle(CreateStudentCommand request, CancellationToken ct)
         {
+            if (request.BranchId.HasValue
+                && await _branchRepository.FirstOrDefaultAsync(
+                    x => x.Id == request.BranchId.Value && x.IsActive, ct) is null)
+                return Result<StudentResponse>.Failure("Branch is not found or inactive.", 404);
+
             var resultAccount = await ValidateOrCreateAccountAsync(request, ct);
             if (resultAccount.Data == null)
             {
@@ -49,6 +57,7 @@ namespace EnglishCentral.Application.Features.Academic.Students.Commands.CreateS
 
             var student = new Student
             {
+                BranchId = request.BranchId,
                 PublicId = Guid.NewGuid(),
                 StudentCode = newStdCode,
                 User = resultAccount.Data,

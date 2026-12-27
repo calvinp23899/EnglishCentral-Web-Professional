@@ -17,6 +17,7 @@ namespace EnglishCentral.Application.Features.Academic.Students.Commands.UpdateS
         string? ParentPhoneNumber,
         EStatus Status,
         string? Notes,
-        string? NewPassword
+        string? NewPassword,
+        long? BranchId = null
     ) : IRequest<Result<StudentResponse>>;
 }

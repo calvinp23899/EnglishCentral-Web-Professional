@@ -11,16 +11,15 @@ import { getAuthErrorMessage } from "@/features/public/auth/api/auth-api";
 
 type SortKey = "code" | "name" | "capacity";
 type SortDirection = "asc" | "desc";
-type ColumnKey = SortKey | "building" | "floor" | "status";
+type ColumnKey = SortKey | "floor" | "status";
 type StatusFilter = "all" | "active" | "inactive";
 
-const columns: ColumnKey[] = ["code", "name", "capacity", "building", "floor", "status"];
+const columns: ColumnKey[] = ["code", "name", "capacity", "floor", "status"];
 
 const labels: Record<ColumnKey, string> = {
   code: "Mã phòng",
   name: "Tên phòng",
   capacity: "Sức chứa",
-  building: "Tòa nhà",
   floor: "Tầng",
   status: "Trạng thái",
 };
@@ -140,7 +139,7 @@ export function RoomListPage() {
           <label className={listStyles.searchBox}>
             <Search aria-hidden="true" size={18} />
             <input
-              placeholder="Tìm theo mã, tên phòng hoặc tòa nhà"
+              placeholder="Tìm theo mã hoặc tên phòng"
               value={searchTerm}
               onChange={(event) => {
                 setSearchTerm(event.target.value);
@@ -233,7 +232,6 @@ export function RoomListPage() {
                     {visibleColumns.code && <td><strong>{record.code}</strong></td>}
                     {visibleColumns.name && <td>{record.name}</td>}
                     {visibleColumns.capacity && <td>{record.capacity}</td>}
-                    {visibleColumns.building && <td>{record.building || "Chưa cập nhật"}</td>}
                     {visibleColumns.floor && <td>{record.floor ?? "Chưa cập nhật"}</td>}
                     {visibleColumns.status && <td><span className={`${listStyles.statusBadge} ${record.isActive ? listStyles.active : listStyles.inactive}`}>{record.isActive ? "Hoạt động" : "Ngừng hoạt động"}</span></td>}
                     <td><div className={listStyles.actions}>

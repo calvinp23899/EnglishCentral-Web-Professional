@@ -12,7 +12,8 @@ namespace EnglishCentral.Application.Features.Academic.Rooms.Commands.UpdateRoom
         int Capacity,
         string? Building,
         int? Floor,
-        bool IsActive) : IRequest<Result<RoomResponse>>;
+        bool IsActive,
+        long? BranchId = null) : IRequest<Result<RoomResponse>>;
 
     public class UpdateRoomCommandValidator : AbstractValidator<UpdateRoomCommand>
     {

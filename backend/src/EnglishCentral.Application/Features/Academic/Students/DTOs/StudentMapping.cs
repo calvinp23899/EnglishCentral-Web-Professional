@@ -9,6 +9,7 @@ namespace EnglishCentral.Application.Features.Academic.Students.DTOs
             return new StudentResponse(
                 student.PublicId,
                 student.Id,
+                student.BranchId,
                 student.StudentCode,
                 student.FullName,
                 student.DateOfBirth,

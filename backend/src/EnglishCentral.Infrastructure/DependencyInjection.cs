@@ -153,6 +153,11 @@ namespace EnglishCentral.Infrastructure
                 SystemPermissions.RoomUpdate,
                 SystemPermissions.RoomDelete,
 
+                SystemPermissions.RoomAssetRead,
+                SystemPermissions.RoomAssetCreate,
+                SystemPermissions.RoomAssetUpdate,
+                SystemPermissions.RoomAssetDelete,
+
                 SystemPermissions.ClassRead,
                 SystemPermissions.ClassCreate,
                 SystemPermissions.ClassUpdate,
@@ -177,6 +182,11 @@ namespace EnglishCentral.Infrastructure
                 SystemPermissions.AttendanceCreate,
                 SystemPermissions.AttendanceUpdate,
                 SystemPermissions.AttendanceDelete,
+
+                SystemPermissions.BranchRead,
+                SystemPermissions.BranchCreate,
+                SystemPermissions.BranchUpdate,
+                SystemPermissions.BranchDelete,
 
                 SystemPermissions.BillingRead,
                 SystemPermissions.BillingCreate,

@@ -38,6 +38,7 @@ namespace EnglishCentral.Application.Features.Academic.Teachers.Commands.UpdateT
     decimal? HourlyRate,
     string? BankAccountNumber,
     string? BankName,
-    string? TaxCode
+    string? TaxCode,
+    long? BranchId = null
 ) : IRequest<Result<TeacherResponse>>;
 }

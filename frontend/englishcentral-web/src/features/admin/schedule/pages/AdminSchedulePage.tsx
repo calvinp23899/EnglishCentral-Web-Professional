@@ -366,6 +366,23 @@ export function AdminSchedulePage() {
         </div>
       </section>
 
+      <section className={styles.summaryGrid}>
+        <article>
+          <CalendarDays aria-hidden="true" size={19} />
+          <div>
+            <span>Tổng buổi</span>
+            <strong>{lessonRecords.length}</strong>
+          </div>
+        </article>
+        <article>
+          <Clock aria-hidden="true" size={19} />
+          <div>
+            <span>Giờ hoạt động</span>
+            <strong>07:00 - 22:00</strong>
+          </div>
+        </article>
+      </section>
+
       {viewMode === "day" ? (
         <section className={styles.dayPanel}>
           <div className={styles.dayTimeline}>
@@ -434,23 +451,6 @@ export function AdminSchedulePage() {
           </div>
         </section>
       )}
-
-      <section className={styles.summaryGrid}>
-        <article>
-          <CalendarDays aria-hidden="true" size={19} />
-          <div>
-            <span>Tổng buổi</span>
-            <strong>{lessonRecords.length}</strong>
-          </div>
-        </article>
-        <article>
-          <Clock aria-hidden="true" size={19} />
-          <div>
-            <span>Giờ hoạt động</span>
-            <strong>07:00 - 22:00</strong>
-          </div>
-        </article>
-      </section>
 
       <SidePanel
         description="Thêm buổi học vào lịch hiện tại."

@@ -16,6 +16,8 @@ namespace EnglishCentral.Infrastructure.Persistence.Configurations.Academic
             builder.HasIndex(x => x.PublicId)
                 .IsUnique();
 
+            builder.HasIndex(x => x.BranchId);
+
             builder.HasIndex(x => x.Code)
                 .IsUnique();
 
