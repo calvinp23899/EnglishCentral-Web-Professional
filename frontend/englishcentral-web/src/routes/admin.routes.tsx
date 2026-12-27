@@ -50,6 +50,7 @@ import { PaymentPlanViewPage } from "@/features/admin/payment-plans/pages/Paymen
 import { RoomFormPage } from "@/features/admin/rooms/pages/RoomFormPage";
 import { RoomListPage } from "@/features/admin/rooms/pages/RoomListPage";
 import { RoomViewPage } from "@/features/admin/rooms/pages/RoomViewPage";
+import { BranchListPage } from "@/features/admin/rooms/pages/BranchListPage";
 import { AdminSchedulePage } from "@/features/admin/schedule/pages/AdminSchedulePage";
 import { AdminSettingsPage } from "@/features/admin/settings/pages/AdminSettingsPage";
 import { AdminPlaceholderPage } from "@/features/admin/shared/pages/AdminPlaceholderPage";
@@ -577,6 +578,10 @@ export const adminRoutes = [
       {
         path: "rooms",
         element: <RoomListPage />,
+      },
+      {
+        path: "branches",
+        element: <BranchListPage />,
       },
       {
         path: "rooms/create",

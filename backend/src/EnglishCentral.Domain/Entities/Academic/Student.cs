@@ -7,6 +7,8 @@ namespace EnglishCentral.Domain.Entities.Academic
 {
     public class Student : BaseEntity
     {
+        public long? BranchId { get; set; }
+
         public long? UserId { get; set; }
 
         public string StudentCode { get; set; } = default!;

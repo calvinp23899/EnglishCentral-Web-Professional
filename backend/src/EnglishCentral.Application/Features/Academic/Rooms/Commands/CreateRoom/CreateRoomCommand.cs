@@ -9,5 +9,6 @@ namespace EnglishCentral.Application.Features.Academic.Rooms.Commands.CreateRoom
         int Capacity,
         string? Building,
         int? Floor,
-        bool IsActive = true) : IRequest<Result<RoomResponse>>;
+        bool IsActive = true,
+        long? BranchId = null) : IRequest<Result<RoomResponse>>;
 }

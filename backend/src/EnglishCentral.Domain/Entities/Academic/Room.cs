@@ -4,6 +4,8 @@ namespace EnglishCentral.Domain.Entities.Academic
 {
     public class Room : BaseEntity
     {
+        public long? BranchId { get; set; }
+
         public string Code { get; set; } = default!;
 
         public string Name { get; set; } = default!;
@@ -19,5 +21,7 @@ namespace EnglishCentral.Domain.Entities.Academic
         // Navigation
 
         public ICollection<ClassSession> Sessions { get; set; } = [];
+
+        public ICollection<RoomAsset> Assets { get; set; } = [];
     }
 }

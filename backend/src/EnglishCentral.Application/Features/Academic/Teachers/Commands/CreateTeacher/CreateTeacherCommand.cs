@@ -31,7 +31,8 @@ namespace EnglishCentral.Application.Features.Academic.Teachers.Commands.CreateT
         string? BankName,
         string? TaxCode,
         bool IsAccountExists,
-        TeacherAccountDto Account
+        TeacherAccountDto Account,
+        long? BranchId = null
     ) : IRequest<Result<TeacherResponse>>;
 
     public record TeacherAccountDto(

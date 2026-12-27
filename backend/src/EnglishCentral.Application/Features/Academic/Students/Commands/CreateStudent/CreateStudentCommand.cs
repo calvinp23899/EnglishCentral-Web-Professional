@@ -18,7 +18,8 @@ namespace EnglishCentral.Application.Features.Academic.Students.Commands.CreateS
         EStatus Status,
         string? Notes,
         bool IsAccountExists,
-        StudentAccountDto Account
+        StudentAccountDto Account,
+        long? BranchId = null
     ) : IRequest<Result<StudentResponse>>;
 
     public record StudentAccountDto(

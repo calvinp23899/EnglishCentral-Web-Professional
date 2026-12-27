@@ -3,7 +3,7 @@ import { ArrowLeft, Edit3 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 
 import { toastDanger } from "@/components/ui";
-import { adminRoomsApi, type AdminRoom } from "@/features/admin/rooms/api/admin-rooms-api";
+import { adminRoomsApi, type AdminRoom, type RoomAsset } from "@/features/admin/rooms/api/admin-rooms-api";
 import listStyles from "@/features/admin/students/pages/StudentListPage.module.scss";
 import styles from "@/features/admin/students/pages/StudentCreatePage.module.scss";
 import { getAuthErrorMessage } from "@/features/public/auth/api/auth-api";
@@ -11,6 +11,7 @@ import { getAuthErrorMessage } from "@/features/public/auth/api/auth-api";
 export function RoomViewPage() {
   const { recordId } = useParams();
   const [record, setRecord] = useState<AdminRoom | null>(null);
+  const [assets, setAssets] = useState<RoomAsset[]>([]);
   const [isLoading, setIsLoading] = useState(Boolean(recordId));
 
   useEffect(() => {
@@ -20,11 +21,11 @@ export function RoomViewPage() {
 
     let isMounted = true;
 
-    adminRoomsApi
-      .getById(recordId)
-      .then((result) => {
+    Promise.all([adminRoomsApi.getById(recordId), adminRoomsApi.getAssets(recordId)])
+      .then(([room, roomAssets]) => {
         if (isMounted) {
-          setRecord(result);
+          setRecord(room);
+          setAssets(roomAssets);
         }
       })
       .catch((error) => {
@@ -108,6 +109,24 @@ export function RoomViewPage() {
           <p className={styles.accountState}>Không tìm thấy phòng học.</p>
         )}
       </section>
+
+      {!isLoading && record && (
+        <section className={styles.panel}>
+          <div className={styles.panelHeader}>
+            <div>
+              <h2>Dụng cụ phòng học</h2>
+              <p>Danh sách thiết bị và dụng cụ đang có trong phòng.</p>
+            </div>
+          </div>
+          <div className={listStyles.tableScroll}>
+            <table className={listStyles.table}>
+              <thead><tr><th>Tên dụng cụ</th><th>Số lượng</th><th>Ghi chú</th></tr></thead>
+              <tbody>{assets.map((asset) => <tr key={asset.id}><td>{asset.name}</td><td>{asset.quantity}</td><td>{asset.notes || "-"}</td></tr>)}</tbody>
+            </table>
+            {!assets.length && <div className={listStyles.emptyState}>Chưa có dụng cụ phòng học.</div>}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

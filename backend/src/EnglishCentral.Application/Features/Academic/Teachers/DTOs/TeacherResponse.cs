@@ -5,6 +5,7 @@ namespace EnglishCentral.Application.Features.Academic.Teachers.DTOs
     public record TeacherResponse(
         Guid PublicId,
         long Id,
+        long? BranchId,
         string TeacherCode,
         string FullName,
         string? Email,

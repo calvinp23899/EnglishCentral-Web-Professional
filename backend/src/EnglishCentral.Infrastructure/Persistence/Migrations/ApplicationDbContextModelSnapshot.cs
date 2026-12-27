@@ -98,6 +98,79 @@ namespace EnglishCentral.Infrastructure.Persistence.Migrations
                     b.ToTable("attendances", "academic");
                 });
 
+            modelBuilder.Entity("EnglishCentral.Domain.Entities.Academic.Branch", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("DeletedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsSystemDefault")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("IsSystemDefault");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique();
+
+                    b.ToTable("branches", "academic");
+                });
+
             modelBuilder.Entity("EnglishCentral.Domain.Entities.Academic.Class", b =>
                 {
                     b.Property<long>("Id")
@@ -641,6 +714,9 @@ namespace EnglishCentral.Infrastructure.Persistence.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
+                    b.Property<long?>("BranchId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("Building")
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
@@ -690,6 +766,8 @@ namespace EnglishCentral.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BranchId");
+
                     b.HasIndex("Code")
                         .IsUnique();
 
@@ -697,6 +775,63 @@ namespace EnglishCentral.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("rooms", "academic");
+                });
+
+            modelBuilder.Entity("EnglishCentral.Domain.Entities.Academic.RoomAsset", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("DeletedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("RoomId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique();
+
+                    b.HasIndex("RoomId");
+
+                    b.ToTable("room_assets", "academic");
                 });
 
             modelBuilder.Entity("EnglishCentral.Domain.Entities.Academic.Student", b =>
@@ -710,6 +845,9 @@ namespace EnglishCentral.Infrastructure.Persistence.Migrations
                     b.Property<string>("Address")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
+
+                    b.Property<long?>("BranchId")
+                        .HasColumnType("bigint");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -780,6 +918,8 @@ namespace EnglishCentral.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BranchId");
+
                     b.HasIndex("Email");
 
                     b.HasIndex("PublicId")
@@ -820,6 +960,9 @@ namespace EnglishCentral.Infrastructure.Persistence.Migrations
                     b.Property<string>("Bio")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
+
+                    b.Property<long?>("BranchId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("CertificationsJson")
                         .HasColumnType("jsonb")
@@ -921,6 +1064,8 @@ namespace EnglishCentral.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BranchId");
 
                     b.HasIndex("Email");
 
@@ -4175,6 +4320,17 @@ namespace EnglishCentral.Infrastructure.Persistence.Migrations
                     b.Navigation("Student");
                 });
 
+            modelBuilder.Entity("EnglishCentral.Domain.Entities.Academic.RoomAsset", b =>
+                {
+                    b.HasOne("EnglishCentral.Domain.Entities.Academic.Room", "Room")
+                        .WithMany("Assets")
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Room");
+                });
+
             modelBuilder.Entity("EnglishCentral.Domain.Entities.Academic.Student", b =>
                 {
                     b.HasOne("EnglishCentral.Domain.Entities.Authentication.User", "User")
@@ -4833,6 +4989,8 @@ namespace EnglishCentral.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("EnglishCentral.Domain.Entities.Academic.Room", b =>
                 {
+                    b.Navigation("Assets");
+
                     b.Navigation("Sessions");
                 });
 

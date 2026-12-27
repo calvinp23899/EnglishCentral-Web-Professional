@@ -52,6 +52,10 @@ namespace EnglishCentral.Infrastructure.Persistence.Context
 
         public DbSet<Attendance> Attendances => Set<Attendance>();
 
+        public DbSet<Branch> Branches => Set<Branch>();
+
+        public DbSet<RoomAsset> RoomAssets => Set<RoomAsset>();
+
         #endregion
 
         #region ---- CRM Module ----

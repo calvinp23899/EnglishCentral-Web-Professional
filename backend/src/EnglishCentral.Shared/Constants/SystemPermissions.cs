@@ -41,6 +41,12 @@
         public const string RoomUpdate = "room.update";
         public const string RoomDelete = "room.delete";
 
+        // Room assets
+        public const string RoomAssetRead = "room_asset.read";
+        public const string RoomAssetCreate = "room_asset.create";
+        public const string RoomAssetUpdate = "room_asset.update";
+        public const string RoomAssetDelete = "room_asset.delete";
+
         // Classes
         public const string ClassRead = "class.read";
         public const string ClassCreate = "class.create";
@@ -70,6 +76,12 @@
         public const string AttendanceCreate = "attendance.create";
         public const string AttendanceUpdate = "attendance.update";
         public const string AttendanceDelete = "attendance.delete";
+
+        // Branches
+        public const string BranchRead = "branch.read";
+        public const string BranchCreate = "branch.create";
+        public const string BranchUpdate = "branch.update";
+        public const string BranchDelete = "branch.delete";
         #endregion
 
         #region Finance Permissions

@@ -4,6 +4,7 @@ import { ENDPOINTS } from "@/api/endpoint";
 export type AdminTeacher = {
   publicId: string;
   id: number;
+  branchId?: number | null;
   teacherCode: string;
   fullName: string;
   email?: string | null;
@@ -39,6 +40,7 @@ export type AdminTeacher = {
 };
 
 export type TeacherFormPayload = {
+  branchId?: number | null;
   fullName: string;
   email?: string | null;
   phoneNumber?: string | null;

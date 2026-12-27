@@ -71,6 +71,19 @@ export const ENDPOINTS = {
     UPDATE: (id: string | number) => `/admin/academic/rooms/${id}/update`,
     DELETE: (id: string | number) => `/admin/academic/rooms/${id}/delete`,
   },
+  ADMIN_ROOM_ASSETS: {
+    GET_LIST: (roomId: string | number) => `/admin/academic/rooms/${roomId}/assets/get-list`,
+    CREATE: (roomId: string | number) => `/admin/academic/rooms/${roomId}/assets/insert`,
+    UPDATE: (roomId: string | number, id: string | number) => `/admin/academic/rooms/${roomId}/assets/${id}/update`,
+    DELETE: (roomId: string | number, id: string | number) => `/admin/academic/rooms/${roomId}/assets/${id}/delete`,
+  },
+
+  ADMIN_BRANCHES: {
+    GET_LIST: "/admin/academic/branches/get-list",
+    CREATE: "/admin/academic/branches/insert",
+    UPDATE: (id: string | number) => `/admin/academic/branches/${id}/update`,
+    DELETE: (id: string | number) => `/admin/academic/branches/${id}/delete`,
+  },
 
   ADMIN_ENROLLMENTS: {
     GET_LIST: "/admin/academic/enrollments/get-list",

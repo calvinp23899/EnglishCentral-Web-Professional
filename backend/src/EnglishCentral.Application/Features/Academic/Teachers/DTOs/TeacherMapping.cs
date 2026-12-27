@@ -9,6 +9,7 @@ namespace EnglishCentral.Application.Features.Academic.Teachers.DTOs
             return new TeacherResponse(
                 teacher.PublicId,
                 teacher.Id,
+                teacher.BranchId,
                 teacher.TeacherCode,
                 teacher.FullName,
                 teacher.Email,

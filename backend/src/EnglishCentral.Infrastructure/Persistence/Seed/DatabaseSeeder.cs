@@ -1,4 +1,5 @@
 using EnglishCentral.Infrastructure.Persistence.Context;
+using EnglishCentral.Infrastructure.Persistence.Seed.Academic;
 using EnglishCentral.Infrastructure.Persistence.Seed.CRM;
 using EnglishCentral.Infrastructure.Persistence.Seed.Exam;
 using EnglishCentral.Infrastructure.Persistence.Seed.Finance;
@@ -34,6 +35,7 @@ namespace EnglishCentral.Infrastructure.Persistence.Seed
             await ExamTypeSeeder.SeedAsync(context);
             await ExamTemplateSeeder.SeedAsync(context);
             await LeadSourceSeeder.SeedAsync(context);
+            await BranchSeeder.SeedAsync(context);
         }
     }
 }

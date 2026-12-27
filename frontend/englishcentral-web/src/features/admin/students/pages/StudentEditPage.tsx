@@ -25,12 +25,14 @@ import {
   adminStudentsApi,
   type AdminStudent,
 } from "@/features/admin/students/api/admin-students-api";
+import { adminBranchesApi, type AdminBranch } from "@/features/admin/rooms/api/admin-branches-api";
 import { generatePassword } from "@/features/admin/shared/utils/password";
 import { getAuthErrorMessage } from "@/features/public/auth/api/auth-api";
 
 import styles from "./StudentEditPage.module.scss";
 
 type StudentForm = {
+  branchId: string;
   fullName: string;
   dateOfBirth: string;
   gender: string;
@@ -48,6 +50,7 @@ type StudentEditErrors = Partial<Record<keyof StudentForm, string>>;
 type StudentEditTab = "info" | "account";
 
 const emptyForm: StudentForm = {
+  branchId: "",
   fullName: "",
   dateOfBirth: "",
   gender: "",
@@ -70,6 +73,7 @@ const toInputDate = (value?: string | null) => {
 };
 
 const toStudentForm = (student: AdminStudent): StudentForm => ({
+  branchId: student.branchId == null ? "" : String(student.branchId),
   fullName: student.fullName ?? "",
   dateOfBirth: toInputDate(student.dateOfBirth),
   gender: student.gender === undefined ? "" : String(student.gender),
@@ -125,6 +129,7 @@ export function StudentEditPage() {
   const [isLoadingMetadata, setIsLoadingMetadata] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [branches, setBranches] = useState<AdminBranch[]>([]);
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
@@ -142,10 +147,11 @@ export function StudentEditPage() {
       setErrorMessage("");
 
       try {
-        const [studentResult, statuses, genders] = await Promise.all([
+        const [studentResult, statuses, genders, branchesResult] = await Promise.all([
           adminStudentsApi.getById(studentId),
           adminMetadataApi.getStatusOptions(),
           adminMetadataApi.getGenderOptions(),
+          adminBranchesApi.getList(),
         ]);
 
         if (!isMounted) {
@@ -158,6 +164,7 @@ export function StudentEditPage() {
         setInitialFormValue(nextFormValue);
         setStatusOptions(statuses);
         setGenderOptions(genders);
+        setBranches(branchesResult.items ?? []);
       } catch (error) {
         if (isMounted) {
           setErrorMessage(getAuthErrorMessage(error));
@@ -280,6 +287,7 @@ export function StudentEditPage() {
 
     try {
       await adminStudentsApi.update(studentId, {
+        branchId: formValue.branchId ? Number(formValue.branchId) : null,
         fullName: formValue.fullName.trim(),
         dateOfBirth: formValue.dateOfBirth || null,
         gender: formValue.gender,
@@ -366,6 +374,7 @@ export function StudentEditPage() {
                     </div>
                   </div>
                   <div className={styles.formGrid}>
+                    <label className={styles.field}><span>Cơ sở</span><select value={formValue.branchId} disabled={isSubmitting} onChange={(event) => setFormValue((current) => ({ ...current, branchId: event.target.value }))}><option value="">Chọn cơ sở</option>{branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name} ({branch.code})</option>)}</select></label>
                 <label className={styles.field}>
                   <span>
                     Họ tên học viên <em className={styles.requiredMark}>*</em>
