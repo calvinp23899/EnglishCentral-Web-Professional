@@ -26,6 +26,8 @@ namespace EnglishCentral.Contracts.Requests.Academic.Teacher
         decimal? HourlyRate,
         string? BankAccountNumber,
         string? BankName,
-        string? TaxCode
+        string? TaxCode,
+        string? NewPassword,
+        long? BranchId = null
     );
 }

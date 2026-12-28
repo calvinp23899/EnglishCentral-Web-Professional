@@ -103,6 +103,19 @@ const readStringArray = (source: RawObject, keys: string[]) => {
   return Array.from(new Set(values));
 };
 
+const repairUtf8Text = (value: string) => {
+  if (!/[ÃÂÆÐ]/.test(value)) {
+    return value;
+  }
+
+  try {
+    const bytes = Array.from(value, (character) => `%${character.charCodeAt(0).toString(16).padStart(2, "0")}`).join("");
+    return decodeURIComponent(bytes);
+  } catch {
+    return value;
+  }
+};
+
 const readValidationErrorMessages = (value: unknown): string[] => {
   if (!value) {
     return [];
@@ -402,7 +415,13 @@ export const getStoredAdminUser = (): AuthUser | null => {
   }
 
   try {
-    return JSON.parse(rawUser) as AuthUser;
+    const user = JSON.parse(rawUser) as AuthUser;
+
+    return {
+      ...user,
+      name: typeof user.name === "string" ? repairUtf8Text(user.name) : user.name,
+      email: typeof user.email === "string" ? repairUtf8Text(user.email) : user.email,
+    };
   } catch {
     return null;
   }

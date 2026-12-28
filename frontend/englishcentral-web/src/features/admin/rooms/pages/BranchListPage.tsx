@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Edit3, Plus, Search, Trash2 } from "lucide-react";
+import { Edit3, Eye, Plus, Search, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { ConfirmModal, Pagination, SidePanel, toastDanger, toastSuccess } from "@/components/ui";
 import { getAuthErrorMessage } from "@/features/public/auth/api/auth-api";
 import { adminBranchesApi, type AdminBranch, type BranchPayload, type BranchUpdatePayload } from "../api/admin-branches-api";

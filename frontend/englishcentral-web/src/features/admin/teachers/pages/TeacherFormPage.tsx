@@ -279,6 +279,11 @@ export function TeacherFormPage({ mode }: Props) {
   const [teacherInfo, setTeacherInfo] = useState<TeacherInfoForm>(initialTeacherInfo);
   const [editTeacherInfo, setEditTeacherInfo] = useState<TeacherInfoForm>(initialTeacherInfo);
   const [initialEditTeacherInfo, setInitialEditTeacherInfo] = useState<TeacherInfoForm>(initialTeacherInfo);
+  const [editAccountEmail, setEditAccountEmail] = useState("");
+  const [editNewPassword, setEditNewPassword] = useState("");
+  const [showEditPassword, setShowEditPassword] = useState(false);
+  const [editPasswordError, setEditPasswordError] = useState("");
+  const [editTab, setEditTab] = useState<"info" | "account">("info");
   const [accountMode, setAccountMode] = useState<AccountMode>("existing");
   const [accountSearch, setAccountSearch] = useState("");
   const [selectedAccountId, setSelectedAccountId] = useState("");
@@ -332,6 +337,9 @@ export function TeacherFormPage({ mode }: Props) {
         const value = toTeacherInfoForm(teacher);
         setEditTeacherInfo(value);
         setInitialEditTeacherInfo(value);
+        setEditAccountEmail(teacher.account?.accountEmail ?? "");
+        setEditNewPassword("");
+        setEditPasswordError("");
       })
       .catch((error) => toastDanger(getAuthErrorMessage(error)));
   }, [mode, recordId]);
@@ -404,6 +412,12 @@ export function TeacherFormPage({ mode }: Props) {
     setShowAccountPassword(true);
   };
 
+  const handleGenerateEditPassword = () => {
+    setEditNewPassword(generatePassword());
+    setEditPasswordError("");
+    setShowEditPassword(true);
+  };
+
   const handleEditSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -418,15 +432,23 @@ export function TeacherFormPage({ mode }: Props) {
       statuses: statusOptions,
     });
     setEditErrors(nextErrors);
+    const trimmedPassword = editNewPassword.trim();
+    const nextPasswordError = trimmedPassword && trimmedPassword.length < 6
+      ? "Mật khẩu mới cần tối thiểu 6 ký tự."
+      : "";
+    setEditPasswordError(nextPasswordError);
 
-    if (Object.keys(nextErrors).length > 0) {
+    if (Object.keys(nextErrors).length > 0 || nextPasswordError) {
       return;
     }
 
     setIsSubmitting(true);
 
     try {
-      await adminTeachersApi.update(recordId, toPayload(editTeacherInfo));
+      await adminTeachersApi.update(recordId, {
+        ...toPayload(editTeacherInfo),
+        NewPassword: trimmedPassword || null,
+      });
       toastSuccess("Lưu thay đổi giáo viên thành công.");
       navigate("/admin/teachers");
     } catch (error) {
@@ -451,14 +473,35 @@ export function TeacherFormPage({ mode }: Props) {
 
         <section className={styles.panel}>
           <form onSubmit={handleEditSubmit}>
-              <div className={styles.panelHeader}>
+            <div className={styles.editTabs} role="tablist" aria-label="Thông tin giáo viên">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={editTab === "info"}
+                className={editTab === "info" ? styles.activeEditTab : ""}
+                onClick={() => setEditTab("info")}
+              >
+                Thông tin giáo viên
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={editTab === "account"}
+                className={editTab === "account" ? styles.activeEditTab : ""}
+                onClick={() => setEditTab("account")}
+              >
+                Tài khoản
+              </button>
+            </div>
+
+              <div className={styles.panelHeader} style={{ display: editTab === "info" ? undefined : "none" }}>
                 <div>
                   <h2>Thông tin giáo viên</h2>
                   <p>Cập nhật theo cấu trúc thông tin ở flow tạo giáo viên.</p>
                 </div>
               </div>
 
-              <div className={styles.formGrid}>
+              <div className={styles.formGrid} style={{ display: editTab === "info" ? undefined : "none" }}>
                 <label className={styles.field}><span>Cơ sở</span><select value={editTeacherInfo.branchId} onChange={(event) => setEditTeacherInfo((current) => ({ ...current, branchId: event.target.value }))}><option value="">Chọn cơ sở</option>{branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name} ({branch.code})</option>)}</select></label>
                 <label className={styles.field}>
                   <span>Họ Tên <em className={styles.requiredMark}>*</em></span>
@@ -699,6 +742,45 @@ export function TeacherFormPage({ mode }: Props) {
                 </label>
               </div>
 
+            <div className={styles.panelHeader} style={{ display: editTab === "account" ? undefined : "none" }}>
+              <div>
+                <h2>Tài khoản</h2>
+                <p>Cập nhật mật khẩu đăng nhập của giáo viên (để trống nếu không đổi).</p>
+              </div>
+            </div>
+            <div className={styles.accountFormGrid} style={{ display: editTab === "account" ? undefined : "none" }}>
+              <label className={styles.field}>
+                <span>Email tài khoản</span>
+                <input value={editAccountEmail || editTeacherInfo.email} readOnly />
+              </label>
+              <label className={styles.field}>
+                <span>Mật khẩu mới</span>
+                <span className={styles.passwordInput}>
+                  <LockKeyhole aria-hidden="true" className={styles.passwordIcon} size={16} />
+                  <input
+                    type={showEditPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    name="teacher-edit-new-password"
+                    placeholder="Nhập tối thiểu 6 ký tự"
+                    value={editNewPassword}
+                    onChange={(event) => {
+                      setEditNewPassword(event.target.value);
+                      setEditPasswordError("");
+                    }}
+                  />
+                  <span className={styles.passwordActions}>
+                    <button type="button" disabled={isSubmitting} aria-label={showEditPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} title={showEditPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} onClick={() => setShowEditPassword((current) => !current)}>
+                      {showEditPassword ? <EyeOff aria-hidden="true" size={17} /> : <Eye aria-hidden="true" size={17} />}
+                    </button>
+                    <button type="button" disabled={isSubmitting} aria-label="Tự sinh mật khẩu" title="Tự sinh mật khẩu" onClick={handleGenerateEditPassword}>
+                      <WandSparkles aria-hidden="true" size={17} />
+                    </button>
+                  </span>
+                </span>
+                <ErrorMessage message={editPasswordError} />
+              </label>
+            </div>
+
               <div className={styles.formActions}>
                 <button
                   className={styles.secondaryButton}
@@ -725,6 +807,10 @@ export function TeacherFormPage({ mode }: Props) {
     const nextErrors: TeacherCreateErrors = {};
     const today = getToday();
     const certifications = splitCertifications(teacherInfo.certifications);
+
+    if (!teacherInfo.branchId) {
+      nextErrors.branchId = "Vui lòng chọn cơ sở.";
+    }
 
     if (!teacherInfo.fullName.trim()) {
       nextErrors.fullName = "Vui lòng nhập họ tên.";
@@ -990,7 +1076,7 @@ export function TeacherFormPage({ mode }: Props) {
             </div>
 
             <div className={styles.formGrid}>
-              <label className={styles.field}><span>Cơ sở</span><select value={teacherInfo.branchId} onChange={(event) => setTeacherInfo((current) => ({ ...current, branchId: event.target.value }))}><option value="">Chọn cơ sở</option>{branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name} ({branch.code})</option>)}</select></label>
+              <label className={styles.field}><span>Cơ sở <em className={styles.requiredMark}>*</em></span><select value={teacherInfo.branchId} onChange={(event) => updateTeacherInfo("branchId", event.target.value)}><option value="">Chọn cơ sở</option>{branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name} ({branch.code})</option>)}</select><ErrorMessage message={errors.branchId} /></label>
               <label className={styles.field}>
                 <span>Họ Tên <em className={styles.requiredMark}>*</em></span>
                 <input

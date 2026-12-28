@@ -77,9 +77,14 @@ export const ENDPOINTS = {
     UPDATE: (roomId: string | number, id: string | number) => `/admin/academic/rooms/${roomId}/assets/${id}/update`,
     DELETE: (roomId: string | number, id: string | number) => `/admin/academic/rooms/${roomId}/assets/${id}/delete`,
   },
+  ADMIN_CLASS_SCHEDULES: {
+    GET_BY_USER: (userId: string | number) => `/admin/academic/class-schedules/get-by-user/${userId}`,
+    CREATE: "/admin/academic/class-schedules/insert",
+  },
 
   ADMIN_BRANCHES: {
     GET_LIST: "/admin/academic/branches/get-list",
+    GET_BY_ID: (id: string | number) => `/admin/academic/branches/${id}/get-by-id`,
     CREATE: "/admin/academic/branches/insert",
     UPDATE: (id: string | number) => `/admin/academic/branches/${id}/update`,
     DELETE: (id: string | number) => `/admin/academic/branches/${id}/delete`,

@@ -141,7 +141,9 @@ namespace EnglishCentral.API.Controllers.Admin.Academic
                 request.HourlyRate,
                 request.BankAccountNumber,
                 request.BankName,
-                request.TaxCode);
+                request.TaxCode,
+                request.NewPassword,
+                request.BranchId);
             var result = await _mediator.Send(command, ct);
             return StatusCode(result.StatusCode, result);
         }

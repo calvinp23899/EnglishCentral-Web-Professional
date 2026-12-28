@@ -27,7 +27,6 @@ namespace EnglishCentral.Infrastructure.Persistence.Repositories.Academic.Teache
         public async Task<Teacher?> GetByTeacherIdIncludedAccountAsync(long teacherId, CancellationToken ct = default)
         {
             return await _dbContenxt.Teachers
-                .AsNoTracking()
                 .Include(x => x.User)
                 .FirstOrDefaultAsync(x => x.Id == teacherId && !x.IsDeleted, ct);
         }

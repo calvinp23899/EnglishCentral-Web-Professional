@@ -65,6 +65,7 @@ export type TeacherFormPayload = {
   bankAccountNumber?: string | null;
   bankName?: string | null;
   taxCode?: string | null;
+  NewPassword?: string | null;
 };
 
 export type CreateAdminTeacherPayload = TeacherFormPayload & {

@@ -50,10 +50,12 @@ import { PaymentPlanViewPage } from "@/features/admin/payment-plans/pages/Paymen
 import { RoomFormPage } from "@/features/admin/rooms/pages/RoomFormPage";
 import { RoomListPage } from "@/features/admin/rooms/pages/RoomListPage";
 import { RoomViewPage } from "@/features/admin/rooms/pages/RoomViewPage";
-import { BranchListPage } from "@/features/admin/rooms/pages/BranchListPage";
+import { BranchListWithViewPage } from "@/features/admin/rooms/pages/BranchListWithViewPage";
+import { BranchViewPage } from "@/features/admin/rooms/pages/BranchViewPage";
 import { AdminSchedulePage } from "@/features/admin/schedule/pages/AdminSchedulePage";
 import { AdminSettingsPage } from "@/features/admin/settings/pages/AdminSettingsPage";
 import { AdminPlaceholderPage } from "@/features/admin/shared/pages/AdminPlaceholderPage";
+import { AdminPermissionsPage } from "@/features/admin/settings/pages/AdminPermissionsPage";
 import { StudentCreatePage } from "@/features/admin/students/pages/StudentCreatePage";
 import { StudentEditPage } from "@/features/admin/students/pages/StudentEditPage";
 import { StudentListPage } from "@/features/admin/students/pages/StudentListPage";
@@ -581,7 +583,11 @@ export const adminRoutes = [
       },
       {
         path: "branches",
-        element: <BranchListPage />,
+        element: <BranchListWithViewPage />,
+      },
+      {
+        path: "branches/:recordId/view",
+        element: <BranchViewPage />,
       },
       {
         path: "rooms/create",
@@ -643,12 +649,7 @@ export const adminRoutes = [
       },
       {
         path: "settings/permissions",
-        element: (
-          <AdminPlaceholderPage
-            title="Phân quyền"
-            description="Quản lý vai trò, quyền truy cập và phạm vi thao tác trong hệ thống."
-          />
-        ),
+        element: <AdminPermissionsPage />,
       },
       {
         path: "settings/logs",
