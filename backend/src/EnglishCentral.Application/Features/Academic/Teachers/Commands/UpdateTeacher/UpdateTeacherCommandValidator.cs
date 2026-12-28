@@ -52,6 +52,10 @@ namespace EnglishCentral.Application.Features.Academic.Teachers.Commands.UpdateT
             RuleFor(x => x.BankAccountNumber).NotEmpty().MaximumLength(50);
             RuleFor(x => x.BankName).NotEmpty().MaximumLength(50);
             RuleFor(x => x.TaxCode).NotEmpty().MaximumLength(50);
+            RuleFor(x => x.NewPassword)
+                .MinimumLength(6)
+                .MaximumLength(100)
+                .When(x => !string.IsNullOrWhiteSpace(x.NewPassword));
         }
     }
 }

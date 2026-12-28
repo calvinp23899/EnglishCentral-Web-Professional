@@ -3,6 +3,7 @@ using EnglishCentral.Application.Features.Academic.ClassSchedules.Commands.Delet
 using EnglishCentral.Application.Features.Academic.ClassSchedules.Commands.UpdateClassSchedule;
 using EnglishCentral.Application.Features.Academic.ClassSchedules.Queries.GetClassScheduleById;
 using EnglishCentral.Application.Features.Academic.ClassSchedules.Queries.GetClassSchedules;
+using EnglishCentral.Application.Features.Academic.ClassSchedules.Queries.GetClassSchedulesByUserId;
 using EnglishCentral.Infrastructure.Authorization;
 using EnglishCentral.Shared.Constants;
 using MediatR;
@@ -22,6 +23,20 @@ namespace EnglishCentral.API.Controllers.Admin.Academic
         public async Task<IActionResult> GetList([FromQuery] GetClassSchedulesQuery query, CancellationToken ct)
         {
             var result = await _mediator.Send(query, ct);
+            return StatusCode(result.StatusCode, result);
+        }
+
+        [HttpGet("get-by-user/{userId:long}")]
+        [HasPermission(SystemPermissions.ClassScheduleRead)]
+        public async Task<IActionResult> GetByUserId(
+            long userId,
+            [FromQuery] DateOnly? date,
+            [FromQuery] DateOnly? fromDate,
+            [FromQuery] DateOnly? toDate,
+            CancellationToken ct)
+        {
+            var result = await _mediator.Send(
+                new GetClassSchedulesByUserIdQuery(userId, date, fromDate, toDate), ct);
             return StatusCode(result.StatusCode, result);
         }
 

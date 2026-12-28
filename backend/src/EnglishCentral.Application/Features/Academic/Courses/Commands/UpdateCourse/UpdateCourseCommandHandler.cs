@@ -36,13 +36,13 @@ namespace EnglishCentral.Application.Features.Academic.Courses.Commands.UpdateCo
                 !await _billingPolicyRepository.ExistsAsync(x => x.Id == request.DefaultBillingPolicyId.Value && x.IsActive, ct))
                 return Result<CourseResponse>.Failure("Active billing policy is not found.", 404);
 
-            var code = request.Code.Trim();
-            if (await _courseRepository.ExistsAsync(x => x.Id != request.Id && x.Code == code, ct))
-                return Result<CourseResponse>.Failure("Course code already exists.", 409);
+            //var code = request.Code.Trim();
+            //if (await _courseRepository.ExistsAsync(x => x.Id != request.Id && x.Code == code, ct))
+            //    return Result<CourseResponse>.Failure("Course code already exists.", 409);
 
             course.CourseCategoryId = request.CourseCategoryId;
             course.DefaultBillingPolicyId = request.DefaultBillingPolicyId;
-            course.Code = code;
+            //course.Code = code;
             course.Name = request.Name.Trim();
             course.Description = request.Description?.Trim();
             course.Level = request.Level?.Trim();

@@ -1,6 +1,7 @@
 ﻿using EnglishCentral.Application.Features.Academic.Teachers.DTOs;
 using EnglishCentral.Application.Interfaces.Academic.ITeacher;
 using EnglishCentral.Application.Interfaces.Academic;
+using EnglishCentral.Application.Interfaces.Identity;
 using EnglishCentral.Domain.Entities.Academic;
 using EnglishCentral.Shared.Results;
 using MediatR;
@@ -11,18 +12,21 @@ namespace EnglishCentral.Application.Features.Academic.Teachers.Commands.UpdateT
     {
         private readonly ITeacherRepository _repo;
         private readonly IAcademicRepository<Branch> _branchRepository;
+        private readonly IPasswordService _passwordService;
 
         public UpdateTeacherCommandHandler(
             ITeacherRepository repo,
-            IAcademicRepository<Branch> branchRepository)
+            IAcademicRepository<Branch> branchRepository,
+            IPasswordService passwordService)
         {
             _repo = repo;
             _branchRepository = branchRepository;
+            _passwordService = passwordService;
         }
 
         public async Task<Result<TeacherResponse>> Handle(UpdateTeacherCommand request, CancellationToken ct)
         {
-            var teacher = await _repo.GetByIdAsync(
+            var teacher = await _repo.GetByTeacherIdIncludedAccountAsync(
                     request.TeacherId,
                     ct);
 
@@ -65,6 +69,14 @@ namespace EnglishCentral.Application.Features.Academic.Teachers.Commands.UpdateT
             teacher.BankAccountNumber = request.BankAccountNumber;
             teacher.BankName = request.BankName;
             teacher.TaxCode = request.TaxCode;
+
+            if (!string.IsNullOrWhiteSpace(request.NewPassword))
+            {
+                if (teacher.User is null)
+                    return Result<TeacherResponse>.Failure("Teacher account is not found.", 400);
+
+                teacher.User.PasswordHash = _passwordService.Hash(request.NewPassword);
+            }
 
             return Result<TeacherResponse>
                 .Success(

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CalendarDays,
   ChevronLeft,
@@ -7,7 +7,9 @@ import {
   Plus,
 } from "lucide-react";
 
-import { SidePanel, toastSuccess, toastWarning } from "@/components/ui";
+import { SidePanel, toastDanger, toastSuccess, toastWarning } from "@/components/ui";
+import { adminRoomsApi, type UserClassSchedule } from "@/features/admin/rooms/api/admin-rooms-api";
+import { getAuthErrorMessage, getStoredAdminUser } from "@/features/public/auth/api/auth-api";
 
 import styles from "./AdminSchedulePage.module.scss";
 
@@ -153,6 +155,29 @@ const parseDateKey = (dateKey: string) => {
 
 const isDateKey = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
 
+const timeToMinutes = (value: string) => {
+  const [hours, minutes] = value.split(":").map(Number);
+  return (hours || 0) * 60 + (minutes || 0);
+};
+
+const formatTime = (hours: number) => `${String(Math.floor(hours)).padStart(2, "0")}:${String(Math.round((hours % 1) * 60)).padStart(2, "0")}:00`;
+
+const mapSchedulesToLessons = (records: UserClassSchedule[], dates: Date[]): Lesson[] =>
+  records.flatMap((record) => dates
+    .filter((date) => {
+      const dateKey = toDateKey(date);
+      return date.getDay() === record.dayOfWeek && dateKey >= record.effectiveFrom && dateKey <= record.effectiveTo;
+    })
+    .map((date) => {
+      const startMinutes = timeToMinutes(record.startTime);
+      const endMinutes = timeToMinutes(record.endTime);
+      return {
+        date: toDateKey(date), duration: Math.max(0.5, (endMinutes - startMinutes) / 60), room: "",
+        start: startMinutes / 60, teacher: "", title: `Lớp #${record.classId}`,
+        tone: (["blue", "green", "purple", "orange", "pink"] as LessonTone[])[record.classId % 5],
+      };
+    }));
+
 const getRepeatedLessons = (lesson: Lesson, repeatConfig: RepeatConfig) => {
   if (
     repeatConfig.weekDays.length === 0 ||
@@ -184,11 +209,14 @@ const getRepeatedLessons = (lesson: Lesson, repeatConfig: RepeatConfig) => {
 
 export function AdminSchedulePage() {
   const [viewMode, setViewMode] = useState<ViewMode>("week");
-  const [activeDate, setActiveDate] = useState(() => new Date(2026, 4, 23));
-  const [lessonRecords, setLessonRecords] = useState<Lesson[]>(initialLessons);
+  const [activeDate, setActiveDate] = useState(() => new Date());
+  const [lessonRecords, setLessonRecords] = useState<Lesson[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [isCreatePanelOpen, setCreatePanelOpen] = useState(false);
   const [lessonForm, setLessonForm] = useState<Lesson>(initialLessonForm);
   const [repeatConfig, setRepeatConfig] = useState<RepeatConfig>(initialRepeatConfig);
+  const [isCreating, setIsCreating] = useState(false);
+  const [scheduleRefresh, setScheduleRefresh] = useState(0);
   const dateInputRef = useRef<HTMLInputElement>(null);
 
   const weekDays = useMemo(() => {
@@ -211,6 +239,32 @@ export function AdminSchedulePage() {
     viewMode === "week"
       ? `${formatShortDate(weekDays[0].date)} - ${formatShortDate(weekDays[6].date)}`
       : formatLongDate(activeDate);
+
+  useEffect(() => {
+    const userId = getStoredAdminUser()?.id;
+    if (!userId) {
+      setLessonRecords([]);
+      setIsLoading(false);
+      toastDanger("Không xác định được tài khoản để tải lịch học.");
+      return;
+    }
+
+    let isMounted = true;
+    setIsLoading(true);
+    const dates = viewMode === "day" ? [activeDate] : weekDays.map((day) => day.date);
+    const params = viewMode === "day"
+      ? { date: toDateKey(activeDate) }
+      : { fromDate: toDateKey(weekDays[0].date), toDate: toDateKey(weekDays[6].date) };
+
+    adminRoomsApi.getSchedulesByUser(userId, params)
+      .then((records) => { if (isMounted) setLessonRecords(mapSchedulesToLessons(records, dates)); })
+      .catch((error) => {
+        if (isMounted) { setLessonRecords([]); toastDanger(getAuthErrorMessage(error)); }
+      })
+      .finally(() => { if (isMounted) setIsLoading(false); });
+
+    return () => { isMounted = false; };
+  }, [activeDate, scheduleRefresh, viewMode, weekDays]);
 
   const handleNavigate = (direction: -1 | 1) => {
     setActiveDate((currentDate) =>
@@ -238,20 +292,37 @@ export function AdminSchedulePage() {
     setCreatePanelOpen(true);
   };
 
-  const handleCreateLesson = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleCreateLesson = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!isDateKey(lessonForm.date)) {
       toastWarning("Ngày tạo lịch chưa hợp lệ.");
       return;
     }
-
-    const lessonsToCreate = repeatConfig.isEnabled
-      ? getRepeatedLessons(lessonForm, repeatConfig)
-      : [lessonForm];
-
-    setLessonRecords((currentLessons) => [...currentLessons, ...lessonsToCreate]);
-    toastSuccess(`Đã tạo ${lessonsToCreate.length} lịch.`);
-    setCreatePanelOpen(false);
+    const classId = Number(lessonForm.title.trim());
+    if (!Number.isInteger(classId) || classId < 1) {
+      toastWarning("Vui lòng nhập mã lớp hợp lệ.");
+      return;
+    }
+    const startTime = formatTime(lessonForm.start);
+    const endTime = formatTime(lessonForm.start + lessonForm.duration);
+    const payloads = repeatConfig.isEnabled
+      ? repeatConfig.weekDays.map((dayOfWeek) => ({ classId, dayOfWeek, startTime, endTime, effectiveFrom: repeatConfig.startDate, effectiveTo: repeatConfig.endDate }))
+      : [{ classId, dayOfWeek: parseDateKey(lessonForm.date).getDay(), startTime, endTime, effectiveFrom: lessonForm.date, effectiveTo: lessonForm.date }];
+    if (payloads.length === 0) {
+      toastWarning("Vui lòng chọn ít nhất một thứ để lặp lịch.");
+      return;
+    }
+    setIsCreating(true);
+    try {
+      await Promise.all(payloads.map((payload) => adminRoomsApi.createClassSchedule(payload)));
+      toastSuccess(`Đã tạo ${payloads.length} lịch học.`);
+      setScheduleRefresh((current) => current + 1);
+      setCreatePanelOpen(false);
+    } catch (error) {
+      toastDanger(getAuthErrorMessage(error));
+    } finally {
+      setIsCreating(false);
+    }
   };
 
   const toggleRepeatWeekday = (dayValue: number) => {
@@ -278,9 +349,7 @@ export function AdminSchedulePage() {
     >
       <strong>{lesson.title}</strong>
       <span>{`${lesson.start.toString().padStart(2, "0")}:00`}</span>
-      <p>
-        {lesson.teacher} · {lesson.room}
-      </p>
+      {(lesson.teacher || lesson.room) && <p>{[lesson.teacher, lesson.room].filter(Boolean).join(" · ")}</p>}
     </article>
   );
 
@@ -371,7 +440,7 @@ export function AdminSchedulePage() {
           <CalendarDays aria-hidden="true" size={19} />
           <div>
             <span>Tổng buổi</span>
-            <strong>{lessonRecords.length}</strong>
+            <strong>{isLoading ? "..." : lessonRecords.length}</strong>
           </div>
         </article>
         <article>
@@ -383,7 +452,9 @@ export function AdminSchedulePage() {
         </article>
       </section>
 
-      {viewMode === "day" ? (
+      {isLoading ? (
+        <section className={styles.calendarPanel}><p className={styles.emptyState}>Đang tải lịch học...</p></section>
+      ) : viewMode === "day" ? (
         <section className={styles.dayPanel}>
           <div className={styles.dayTimeline}>
             <div className={styles.dayTitle}>
@@ -463,8 +534,8 @@ export function AdminSchedulePage() {
             >
               Hủy
             </button>
-            <button type="submit" form="create-schedule-form">
-              Tạo lịch
+            <button disabled={isCreating} type="submit" form="create-schedule-form">
+              {isCreating ? "Đang tạo..." : "Tạo lịch"}
             </button>
           </div>
         }
@@ -478,7 +549,7 @@ export function AdminSchedulePage() {
               onSubmit={handleCreateLesson}
             >
               <label className={styles.field}>
-                <span>Tên lịch</span>
+                <span>Mã lớp</span>
                 <input
                   required
                   value={lessonForm.title}

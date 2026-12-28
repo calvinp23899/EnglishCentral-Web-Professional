@@ -26,8 +26,10 @@ import {
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import {
+  AUTH_CHANGE_EVENT,
   authApi,
   clearAdminAuthSession,
+  getStoredAdminUser,
 } from "@/features/public/auth/api/auth-api";
 import styles from "./AdminLayout.module.scss";
 
@@ -41,6 +43,7 @@ type NavigationItem = {
 type NavigationChild =
   | {
       children?: NavigationChild[];
+      exact?: boolean;
       label: string;
       path: string;
       type?: "item";
@@ -78,7 +81,7 @@ const navigationItems: NavigationItem[] = [
     path: "/admin/my-classes",
     icon: CalendarDays,
     children: [
-      { label: "Danh Sách Lớp", path: "/admin/my-classes" },
+      { label: "Danh Sách Lớp", path: "/admin/my-classes", exact: true },
       { label: "Lịch Học", path: "/admin/my-classes/schedule" },
     ],
   },
@@ -268,6 +271,7 @@ const isNavigationChildActive = (child: NavigationChild, pathname: string): bool
 export function AdminLayout() {
   const location = useLocation();
   const navigate = useNavigate();
+  const [adminUser, setAdminUser] = useState(() => getStoredAdminUser());
   const breadcrumbItems = getBreadcrumbItems(location.pathname);
   const [isProfileMenuOpen, setProfileMenuOpen] = useState(false);
   const [openNavGroups, setOpenNavGroups] = useState<Record<string, boolean>>({});
@@ -275,6 +279,27 @@ export function AdminLayout() {
   const settingsMenuRef = useRef<HTMLDivElement>(null);
   const isSettingsActive = location.pathname.startsWith("/admin/settings");
   const isSettingsOpen = openNavGroups["/admin/settings"] ?? isSettingsActive;
+
+  useEffect(() => {
+    const syncAdminUser = () => setAdminUser(getStoredAdminUser());
+
+    window.addEventListener(AUTH_CHANGE_EVENT, syncAdminUser);
+    window.addEventListener("storage", syncAdminUser);
+
+    return () => {
+      window.removeEventListener(AUTH_CHANGE_EVENT, syncAdminUser);
+      window.removeEventListener("storage", syncAdminUser);
+    };
+  }, []);
+
+  const displayName = adminUser?.name?.trim() || adminUser?.email?.split("@")[0] || "Admin";
+  const initials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(-2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase() || "AD";
 
   const handleAdminLogout = async () => {
     try {
@@ -458,6 +483,7 @@ export function AdminLayout() {
                           className={({ isActive }) =>
                             `${styles.subNavItem} ${isActive ? styles.subActive : ""}`.trim()
                           }
+                          end={child.exact}
                           key={child.path}
                           to={child.path}
                         >
@@ -585,9 +611,9 @@ export function AdminLayout() {
                 aria-haspopup="menu"
                 onClick={() => setProfileMenuOpen((current) => !current)}
               >
-                <span>AD</span>
+                <span>{initials}</span>
                 <div>
-                  <strong>Admin</strong>
+                  <strong>{displayName}</strong>
                 </div>
                 <ChevronDown aria-hidden="true" size={15} />
               </button>

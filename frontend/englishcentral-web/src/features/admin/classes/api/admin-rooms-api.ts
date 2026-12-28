@@ -28,6 +28,16 @@ export type UpdateRoomPayload = RoomFormPayload & {
 
 export type RoomAsset = { id: number; roomId: number; name: string; quantity: number; notes?: string | null };
 export type RoomAssetPayload = { name: string; quantity: number; notes?: string | null };
+export type UserClassSchedule = {
+  id: number;
+  classId: number;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  effectiveFrom: string;
+  effectiveTo: string;
+};
+export type CreateClassSchedulePayload = { classId: number; dayOfWeek: number; startTime: string; endTime: string; effectiveFrom: string; effectiveTo: string };
 
 type ApiResult<T> = {
   isSuccess: boolean;
@@ -132,5 +142,18 @@ export const adminRoomsApi = {
   async deleteAsset(roomId: string | number, id: string | number) {
     const response = await api.delete<ApiResult<boolean>>(ENDPOINTS.ADMIN_ROOM_ASSETS.DELETE(roomId, id));
     return unwrap(response.data, "Không thể xóa dụng cụ phòng học.");
+  },
+
+  async getSchedulesByUser(userId: string | number, params: { date?: string; fromDate?: string; toDate?: string } = {}) {
+    const response = await api.get<ApiResult<UserClassSchedule[]>>(
+      ENDPOINTS.ADMIN_CLASS_SCHEDULES.GET_BY_USER(userId),
+      { params },
+    );
+    return unwrap(response.data, "Không thể tải lịch học.");
+  },
+
+  async createClassSchedule(payload: CreateClassSchedulePayload) {
+    const response = await api.post<ApiResult<UserClassSchedule>>(ENDPOINTS.ADMIN_CLASS_SCHEDULES.CREATE, payload);
+    return unwrap(response.data, "Không thể tạo lịch học.");
   },
 };
